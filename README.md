@@ -17,3 +17,7 @@ More integrations will be added over time; **priority goes to requests opened as
 ## Contributing
 
 Pull requests that add craft/process gates for **other mods** are **greatly appreciated**. Merged integrations will be **credited** to the contributor (wiki / changelog as appropriate). Prefer matching the existing path-coverage style (insert OK / no work / no consume; both 26.1.2 and 1.21.1 when feasible).
+
+## License
+
+All code, documentation, and assets in this repository are licensed under the [MIT License](LICENSE.md).
