@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "another_stages:item/stage_bundle",
+    "layer1": "another_stages:item/stage_bundle_overlay"
+  }
+}

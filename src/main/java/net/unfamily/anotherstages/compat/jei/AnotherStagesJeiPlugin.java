@@ -142,6 +142,10 @@ public final class AnotherStagesJeiPlugin implements IModPlugin {
                 if (AsItems.isHardcorePlaceholder(item)) {
                     continue;
                 }
+                // Stage Bundle stays listed in JEI even if a pack rule would hide it.
+                if (net.unfamily.anotherstages.item.curio.AsCurioItems.isStageBundle(item)) {
+                    continue;
+                }
                 if (StageItemRvHelper.modeFor(player, level, item) == StageItemRvHelper.Mode.HIDE) {
                     shouldHide.add(item);
                 }

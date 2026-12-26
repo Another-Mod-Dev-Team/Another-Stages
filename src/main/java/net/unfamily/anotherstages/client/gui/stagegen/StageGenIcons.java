@@ -60,6 +60,7 @@ public final class StageGenIcons {
             case RECIPE -> new ItemStack(Items.CRAFTING_TABLE);
             case BLOCK -> new ItemStack(Items.STONE);
             case GUI -> new ItemStack(Items.CHEST);
+            case CLAIM -> new ItemStack(Items.MAP);
         };
     }
 }

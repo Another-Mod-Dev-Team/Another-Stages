@@ -110,6 +110,9 @@ public final class StageGenFileReader {
                     out.add(draft);
                 }
             }
+            if (category == RestrictionDraft.Category.ITEM) {
+                attachCurioRuntimeSidecar(out);
+            }
         } catch (Exception ex) {
             AnotherStages.LOGGER.warn("Failed to load stage generator file {}: {}", file, ex.toString());
         }
@@ -184,6 +187,8 @@ public final class StageGenFileReader {
             d.caseMain = false;
             d.caseOff = false;
             d.caseInventory = false;
+            d.caseArmor = false;
+            d.caseCurio = false;
             d.casesAll = false;
             for (JsonElement el : o.getAsJsonArray("cases")) {
                 String c = el.getAsString();
@@ -193,6 +198,8 @@ public final class StageGenFileReader {
                     case "main_hand" -> d.caseMain = true;
                     case "off_hand" -> d.caseOff = true;
                     case "inventory" -> d.caseInventory = true;
+                    case "case_armor" -> d.caseArmor = true;
+                    case "case_curio" -> d.caseCurio = true;
                     case "all" -> d.casesAll = true;
                     default -> {
                     }
@@ -204,6 +211,9 @@ public final class StageGenFileReader {
         }
         if (o.has("can_pickup")) {
             d.canPickup = o.get("can_pickup").getAsBoolean();
+        }
+        if (o.has("bundle_pickup") && o.get("bundle_pickup").isJsonPrimitive()) {
+            d.bundlePickup = o.get("bundle_pickup").getAsBoolean();
         }
         if (o.has("consequence")) {
             d.consequence = o.get("consequence").getAsString();
@@ -250,7 +260,75 @@ public final class StageGenFileReader {
         if (o.has("overlay_corner")) {
             d.overlayCorner = o.get("overlay_corner").getAsString();
         }
+        if (o.has("claim")) {
+            d.claimId = o.get("claim").getAsString();
+        }
+        if (o.has("rule")) {
+            d.claimRule = o.get("rule").getAsString();
+        }
+        if (o.has("message") && category == RestrictionDraft.Category.CLAIM) {
+            d.claimMessage = o.get("message").getAsString();
+        }
         return d;
+    }
+
+    /** Loads generator {@code curio_runtime} sidecar rows onto matching ITEM drafts. */
+    private static void attachCurioRuntimeSidecar(List<RestrictionDraft> drafts) {
+        Path file = StageGenPaths.resolveCurioRuntimeJsonFile();
+        if (file == null || !Files.isRegularFile(file) || drafts == null) {
+            return;
+        }
+        try {
+            JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+            if (!root.has("rules") || !root.get("rules").isJsonArray()) {
+                return;
+            }
+            java.util.Map<String, JsonObject> byTarget = new java.util.LinkedHashMap<>();
+            for (JsonElement el : root.getAsJsonArray("rules")) {
+                if (!el.isJsonObject()) {
+                    continue;
+                }
+                JsonObject rule = el.getAsJsonObject();
+                if (rule.has("target") && rule.get("target").isJsonPrimitive()) {
+                    byTarget.put(rule.get("target").getAsString(), rule);
+                }
+            }
+            for (RestrictionDraft d : drafts) {
+                if (d == null || d.matchers.isEmpty()) {
+                    continue;
+                }
+                JsonObject rule = byTarget.get(d.matchers.get(0));
+                if (rule == null) {
+                    continue;
+                }
+                d.ringEquip.clear();
+                d.ringUnequip.clear();
+                readRuntimeRows(rule, "equip", d.ringEquip, true);
+                readRuntimeRows(rule, "unequip", d.ringUnequip, false);
+            }
+        } catch (Exception ex) {
+            AnotherStages.LOGGER.warn("Failed to load curio runtime sidecar {}: {}", file, ex.toString());
+        }
+    }
+
+    private static void readRuntimeRows(
+            JsonObject rule, String key, List<RestrictionDraft.RuntimeStageRow> target, boolean addDefault) {
+        if (!rule.has(key) || !rule.get(key).isJsonArray()) {
+            return;
+        }
+        for (JsonElement el : rule.getAsJsonArray(key)) {
+            if (!el.isJsonObject()) {
+                continue;
+            }
+            JsonObject a = el.getAsJsonObject();
+            String stage = a.has("stage") ? a.get("stage").getAsString() : "";
+            if (stage.isBlank()) {
+                continue;
+            }
+            boolean add = a.has("add") && a.get("add").isJsonPrimitive() ? a.get("add").getAsBoolean() : addDefault;
+            boolean log = a.has("log") && a.get("log").isJsonPrimitive() && a.get("log").getAsBoolean();
+            target.add(new RestrictionDraft.RuntimeStageRow(stage, add, log));
+        }
     }
 
     private static void readStringList(JsonObject o, String key, List<String> target) {

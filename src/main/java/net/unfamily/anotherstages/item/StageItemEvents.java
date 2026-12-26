@@ -91,6 +91,24 @@ public final class StageItemEvents {
         if (blocking == null) {
             return;
         }
+        // Bundle redirect: when bundle_pickup is active for this rule and a bundle is equipped,
+        // locked item parks inside the bundle. Full/absent bundle keeps the cancel behavior.
+        if (net.unfamily.anotherstages.config.AsConfig.itemBundleEnabled()
+                && blocking.bundlePickup()
+                && player instanceof ServerPlayer serverPlayer) {
+            ItemStack remainder = net.unfamily.anotherstages.item.curio.StageBundleItem
+                    .insertIntoEquippedBundle(player, stack);
+            if (remainder.isEmpty()) {
+                event.getItemEntity().setItem(ItemStack.EMPTY);
+                event.setCanPickup(TriState.FALSE);
+                return;
+            }
+            if (remainder.getCount() < stack.getCount()) {
+                event.getItemEntity().setItem(remainder);
+                event.setCanPickup(TriState.FALSE);
+                return;
+            }
+        }
         Component message = StageItemHandler.resolvePickupMessage(blocking);
         if (message != null && player instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendSystemMessage(message, true);

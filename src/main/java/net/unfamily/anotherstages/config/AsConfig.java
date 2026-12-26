@@ -160,6 +160,11 @@ public final class AsConfig {
             .gameRestart()
             .define("forestry", true);
 
+    public static final ModConfigSpec.BooleanValue MIXIN_CLAIM_INTERACT = BUILDER
+            .comment("Gate break / place / use / explosions inside stage-locked Library claims.")
+            .gameRestart()
+            .define("claim_interact", true);
+
     static {
         BUILDER.pop();
         BUILDER.comment(
@@ -198,6 +203,23 @@ public final class AsConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Stage Curios items (require the Curios mod).").push("items");
+    }
+
+    /** When false the Stage Bundle is inert: no redirect, no release. */
+    public static final ModConfigSpec.BooleanValue ITEM_BUNDLE = BUILDER
+            .comment("Stage Bundle enabled (curio storage that parks locked items, right-click releases unlocked ones).")
+            .gameRestart()
+            .define("bundle", true);
+
+    /** When false the curio stage runtime never applies stage actions. */
+    public static final ModConfigSpec.BooleanValue ITEM_RING = BUILDER
+            .comment("Curio stage runtime enabled (equip/unequip stage actions per item id).")
+            .gameRestart()
+            .define("ring", true);
+
+    static {
+        BUILDER.pop();
     }
 
     public static final ModConfigSpec SPEC = BUILDER.build();
@@ -227,6 +249,14 @@ public final class AsConfig {
 
     public static boolean loggingEnabled() {
         return loaded(LOGGING_ENABLED, false);
+    }
+
+    public static boolean itemBundleEnabled() {
+        return loaded(ITEM_BUNDLE, true);
+    }
+
+    public static boolean itemRingEnabled() {
+        return loaded(ITEM_RING, true);
     }
 
     public static boolean recipeBlockedActionbar() {
@@ -335,6 +365,10 @@ public final class AsConfig {
 
     public static boolean mixinForestry() {
         return loaded(MIXIN_FORESTRY, true);
+    }
+
+    public static boolean mixinClaimInteract() {
+        return loaded(MIXIN_CLAIM_INTERACT, true);
     }
 
     private static boolean loaded(ModConfigSpec.BooleanValue value, boolean defaultIfUnloaded) {

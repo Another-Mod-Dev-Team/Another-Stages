@@ -20,6 +20,8 @@ public final class PendingScriptRestrictions {
         StageRecipeHandler.clearScriptRules();
         StageBlockHandler.clearScriptRules();
         StageGuiHandler.clearScriptRules();
+        net.unfamily.anotherstages.claim.StageClaimHandler.clearScriptRules();
+        net.unfamily.anotherstages.item.curio.CurioRuntimeRules.clearScriptRules();
     }
 
     public static void enqueue(Runnable commit) {

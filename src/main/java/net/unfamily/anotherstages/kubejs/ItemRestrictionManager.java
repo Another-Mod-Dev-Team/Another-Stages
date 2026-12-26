@@ -162,6 +162,31 @@ public final class ItemRestrictionManager {
         /** When false, matching ItemEntities cannot be picked up while the rule is active. Default true. */
         public ItemRestrictBuilder canPickup(boolean canPickup) {
             rule.canPickup = canPickup;
+            if (!rule.bundlePickupExplicit) {
+                rule.bundlePickup = !canPickup;
+            }
+            return this;
+        }
+
+        /**
+         * Redirects blocked pickups and drop/delete sweeps into an equipped stage bundle.
+         * Default is dynamic: {@code true} when {@code can_pickup} is {@code false}, else {@code false}.
+         */
+        public ItemRestrictBuilder bundlePickup(boolean bundlePickup) {
+            rule.bundlePickup = bundlePickup;
+            rule.bundlePickupExplicit = true;
+            return this;
+        }
+
+        /** Adds {@code case_armor}: throttled sweep on the 4 armor slots (explicit opt-in). */
+        public ItemRestrictBuilder caseArmor() {
+            addOther(StageItemHandler.CASE_ARMOR);
+            return this;
+        }
+
+        /** Adds {@code case_curio}: throttled sweep on all Curios slots (explicit opt-in). */
+        public ItemRestrictBuilder caseCurio() {
+            addOther(StageItemHandler.CASE_CURIO);
             return this;
         }
 
@@ -416,6 +441,18 @@ public final class ItemRestrictionManager {
             }
             ifRule.otherCase.add(StageItemHandler.CASE_INVENTORY);
             inventoryTicksOverride = StageItemHandler.normalizeInventoryTicks(ticks);
+            return this;
+        }
+
+        /** Adds {@code case_armor} to this branch: throttled sweep on the 4 armor slots. */
+        public ItemBranchBuilder caseArmor() {
+            addOther(StageItemHandler.CASE_ARMOR);
+            return this;
+        }
+
+        /** Adds {@code case_curio} to this branch: throttled sweep on all Curios slots. */
+        public ItemBranchBuilder caseCurio() {
+            addOther(StageItemHandler.CASE_CURIO);
             return this;
         }
 

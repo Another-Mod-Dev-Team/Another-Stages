@@ -31,6 +31,7 @@ public final class JsonExporter {
             case RECIPE -> recipe(d);
             case BLOCK -> block(d);
             case GUI -> gui(d);
+            case CLAIM -> claim(d);
         };
     }
 
@@ -42,10 +43,16 @@ public final class JsonExporter {
         if (!cases.isEmpty()) {
             putStrings(o, "cases", cases);
         }
-        if (cases.contains(StageItemHandler.CASE_INVENTORY) || d.casesAll) {
+        if (cases.contains(StageItemHandler.CASE_INVENTORY)
+                || cases.contains(StageItemHandler.CASE_ARMOR)
+                || cases.contains(StageItemHandler.CASE_CURIO)
+                || d.casesAll) {
             o.addProperty("inventory_ticks", Math.max(1, d.inventoryTicks));
         }
         o.addProperty("can_pickup", d.canPickup);
+        if (d.bundlePickup != null) {
+            o.addProperty("bundle_pickup", d.bundlePickup);
+        }
         if (!d.canPickup) {
             if (d.pickupMessageDefault) {
                 o.addProperty("pickup_message", StageItemHandler.DEFAULT_PICKUP_MESSAGE);
@@ -119,6 +126,18 @@ public final class JsonExporter {
         return o;
     }
 
+    private static JsonObject claim(RestrictionDraft d) {
+        JsonObject o = base(d);
+        o.addProperty("claim", d.claimId == null ? "" : d.claimId);
+        if (d.claimRule != null && !d.claimRule.isBlank()) {
+            o.addProperty("rule", d.claimRule);
+        }
+        if (d.claimMessage != null && !d.claimMessage.isBlank()) {
+            o.addProperty("message", d.claimMessage);
+        }
+        return o;
+    }
+
     private static JsonObject base(RestrictionDraft d) {
         JsonObject o = new JsonObject();
         o.addProperty("id", d.id);
@@ -151,5 +170,45 @@ public final class JsonExporter {
         if (!arr.isEmpty()) {
             o.add(key, arr);
         }
+    }
+
+    /**
+     * Builds the {@code curio_runtime} rule object for the draft's first matcher
+     * (null when the draft has no target or no equip/unequip rows).
+     */
+    public static JsonObject curioRuntimeRuleObject(RestrictionDraft d) {
+        if (d.matchers.isEmpty() || (d.ringEquip.isEmpty() && d.ringUnequip.isEmpty())) {
+            return null;
+        }
+        String target = d.matchers.get(0);
+        if (target == null || target.isBlank()) {
+            return null;
+        }
+        JsonObject o = new JsonObject();
+        o.addProperty("target", target);
+        if (!d.ringEquip.isEmpty()) {
+            o.add("equip", runtimeRows(d.ringEquip));
+        }
+        if (!d.ringUnequip.isEmpty()) {
+            o.add("unequip", runtimeRows(d.ringUnequip));
+        }
+        return o;
+    }
+
+    private static JsonArray runtimeRows(List<RestrictionDraft.RuntimeStageRow> rows) {
+        JsonArray arr = new JsonArray();
+        for (RestrictionDraft.RuntimeStageRow row : rows) {
+            if (row.stage == null || row.stage.isBlank()) {
+                continue;
+            }
+            JsonObject a = new JsonObject();
+            a.addProperty("stage", row.stage);
+            a.addProperty("add", row.add);
+            if (row.log) {
+                a.addProperty("log", true);
+            }
+            arr.add(a);
+        }
+        return arr;
     }
 }

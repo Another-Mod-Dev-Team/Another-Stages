@@ -54,6 +54,8 @@ public final class StageDatapackReloadHooks {
             StageRecipeBootstrap.reload(rm);
             StageBlockBootstrap.reload(rm);
             StageGuiBootstrap.reload(rm);
+            net.unfamily.anotherstages.claim.StageClaimBootstrap.reload(rm);
+            net.unfamily.anotherstages.item.curio.CurioRuntimeRules.loadAll(rm);
             if (AsConfig.loggingEnabled()) {
                 LOGGER.info("Another Stages datapack reload ({})", reason);
             }

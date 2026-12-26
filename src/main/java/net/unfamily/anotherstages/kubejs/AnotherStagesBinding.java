@@ -9,7 +9,7 @@ import java.util.Collection;
 /**
  * KubeJS binding {@code AnotherStages}: stage <strong>query</strong> and <strong>mutate</strong> helpers.
  * Restriction registration prefers {@code AnotherStagesEvents.restrictions}; the {@code items}/{@code recipes}/
- * {@code blocks}/{@code guis} managers remain for retrocompat with packs that called them top-level.
+ * {@code blocks}/{@code guis}/{@code claims} managers remain for retrocompat with packs that called them top-level.
  * Usable from any server Kube event (not only {@code stageChanged}).
  */
 public final class AnotherStagesBinding {
@@ -27,6 +27,9 @@ public final class AnotherStagesBinding {
     /** Prefer {@code AnotherStagesEvents.restrictions(e => e.guis…)}. Kept for retrocompat. */
     @Deprecated
     public final GuiRestrictionManager guis = new GuiRestrictionManager();
+    /** Prefer {@code AnotherStagesEvents.restrictions(e => e.claims…)}. Kept for retrocompat. */
+    @Deprecated
+    public final ClaimRestrictionManager claims = new ClaimRestrictionManager();
 
     private AnotherStagesBinding() {}
 

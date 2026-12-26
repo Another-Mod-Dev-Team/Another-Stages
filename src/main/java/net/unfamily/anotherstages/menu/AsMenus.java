@@ -8,7 +8,10 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.unfamily.anotherstages.AnotherStages;
 
-/** Menu types for Another Stages. */
+/**
+ * Menu types for Another Stages (26.1.2).
+ * No stage bundle menu: the bundle has no GUI (right-click releases items directly).
+ */
 public final class AsMenus {
     public static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, AnotherStages.MOD_ID);

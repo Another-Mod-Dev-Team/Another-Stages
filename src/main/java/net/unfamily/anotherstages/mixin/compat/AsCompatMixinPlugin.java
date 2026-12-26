@@ -28,7 +28,7 @@ public final class AsCompatMixinPlugin implements IMixinConfigPlugin {
             // Polymorph+ (polymorph_plus) or classic / unofficial port (polymorph) — never both at runtime.
             return isLoaded("polymorph_plus") || isLoaded("polymorph");
         }
-        if (lower.contains(".jei.") || lower.contains("simpleitemstackbatchrenderer")) {
+        if (lower.contains(".jei.") || lower.contains("itemstackrenderermixin")) {
             return isLoaded("jei");
         }
         if (lower.contains("fastfurnace") && lower.contains("compat")) {

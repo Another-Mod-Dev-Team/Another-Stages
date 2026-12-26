@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "another_stages:bundle_has_releasable",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "another_stages:item/stage_bundle_full"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "another_stages:item/stage_bundle"
+    }
+  }
+}

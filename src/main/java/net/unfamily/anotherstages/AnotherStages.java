@@ -25,6 +25,10 @@ public class AnotherStages {
         modContainer.registerConfig(ModConfig.Type.COMMON, AsConfig.SPEC);
         AsAttachmentTypes.register(modEventBus);
         net.unfamily.anotherstages.item.AsItems.register(modEventBus);
+        net.unfamily.anotherstages.item.AsDataComponents.register(modEventBus);
+        net.unfamily.anotherstages.item.curio.AsCurioItems.register(modEventBus);
+        net.unfamily.anotherstages.item.AsCreativeTabs.register(modEventBus);
+        net.unfamily.anotherstages.item.curio.AsCapabilities.register(modEventBus);
         net.unfamily.anotherstages.menu.AsMenus.register(modEventBus);
         modEventBus.addListener(AsNetworking::register);
         AsNetworking.installHooks();
@@ -33,6 +37,7 @@ public class AnotherStages {
         StageRecipeBootstrap.install();
         StageBlockBootstrap.install();
         StageGuiBootstrap.install();
+        net.unfamily.anotherstages.claim.StageClaimBootstrap.install();
         net.unfamily.anotherstages.kubejs.KubejsStageSoftReload.install();
         net.unfamily.anotherstages.kubejs.KubeStageChangedBridge.install();
         net.unfamily.anotherstages.datapack.AsUtilsReloadBridge.install();

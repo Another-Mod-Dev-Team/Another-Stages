@@ -34,7 +34,7 @@ public abstract class QIOServerCraftingTransferHandlerMixin {
             Player player,
             Identifier recipeId,
             CraftingRecipe recipe,
-            Byte2ObjectMap<List<QIOCraftingTransferHelper.SingularItemTypeSource>> sources,
+            Byte2ObjectMap<List<QIOCraftingTransferHelper.SingularHashedItemSource>> sources,
             Operation<Void> original) {
         if (anotherStages$blocked(player, recipeId)) {
             return;
@@ -54,7 +54,7 @@ public abstract class QIOServerCraftingTransferHandlerMixin {
             Player player,
             Identifier recipeId,
             CraftingRecipe recipe,
-            Byte2ObjectMap<List<QIOCraftingTransferHelper.SingularItemTypeSource>> sources,
+            Byte2ObjectMap<List<QIOCraftingTransferHelper.SingularHashedItemSource>> sources,
             CallbackInfo ci) {
         if (anotherStages$blocked(player, recipeId)) {
             ci.cancel();
