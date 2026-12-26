@@ -34,6 +34,18 @@ public final class KubeExporter {
                 index++;
             }
         }
+        if (drafts != null && category == RestrictionDraft.Category.ITEM) {
+            for (RestrictionDraft d : drafts) {
+                if (d == null || d.category != category) {
+                    continue;
+                }
+                String runtime = exportCurioRuntimeBody(d);
+                if (!runtime.isBlank()) {
+                    sb.append("\n");
+                    sb.append(runtime);
+                }
+            }
+        }
         sb.append("\n");
         sb.append(WARNING_BOTTOM);
         sb.append("})\n");
@@ -46,7 +58,7 @@ public final class KubeExporter {
     public static String exportEntryBody(RestrictionDraft d) {
         StringBuilder sb = new StringBuilder();
         sb.append("  event.").append(manager(d.category)).append(".restrict()\n");
-        if (d.priority != 0) {
+        if (d.priority != 0 && d.category != RestrictionDraft.Category.CLAIM) {
             sb.append("    .priority(").append(d.priority).append(")\n");
         }
         sb.append("    .").append(logicMethod(d.stagesLogic)).append("()\n");
@@ -62,6 +74,7 @@ public final class KubeExporter {
             case RECIPE -> appendRecipe(sb, d);
             case BLOCK -> appendBlock(sb, d);
             case GUI -> appendGui(sb, d);
+            case CLAIM -> appendClaim(sb, d);
         }
         return sb.toString();
     }
@@ -78,6 +91,7 @@ public final class KubeExporter {
             case RECIPE -> "recipes";
             case BLOCK -> "blocks";
             case GUI -> "guis";
+            case CLAIM -> "claims";
         };
     }
 
@@ -100,6 +114,12 @@ public final class KubeExporter {
         }
         if (d.casesAll) {
             sb.append("    .caseAll(").append(Math.max(1, d.inventoryTicks)).append(")\n");
+            if (d.caseArmor) {
+                sb.append("    .caseArmor()\n");
+            }
+            if (d.caseCurio) {
+                sb.append("    .caseCurio()\n");
+            }
         } else {
             if (d.caseRight) {
                 sb.append("    .caseRightClick()\n");
@@ -116,8 +136,17 @@ public final class KubeExporter {
             if (d.caseInventory) {
                 sb.append("    .caseInventory(").append(Math.max(1, d.inventoryTicks)).append(")\n");
             }
+            if (d.caseArmor) {
+                sb.append("    .caseArmor()\n");
+            }
+            if (d.caseCurio) {
+                sb.append("    .caseCurio()\n");
+            }
         }
         sb.append("    .canPickup(").append(d.canPickup).append(")\n");
+        if (d.bundlePickup != null) {
+            sb.append("    .bundlePickup(").append(d.bundlePickup).append(")\n");
+        }
         if (!d.canPickup) {
             if (d.pickupMessageDefault) {
                 sb.append("    .pickupMessage(true)\n");
@@ -224,6 +253,16 @@ public final class KubeExporter {
         }
     }
 
+    private static void appendClaim(StringBuilder sb, RestrictionDraft d) {
+        sb.append("    .claim(").append(ExportUtil.jsString(d.claimId == null ? "" : d.claimId)).append(")\n");
+        if (d.claimRule != null && !d.claimRule.isBlank()) {
+            sb.append("    .rule(").append(ExportUtil.jsString(d.claimRule)).append(")\n");
+        }
+        if (d.claimMessage != null && !d.claimMessage.isBlank()) {
+            sb.append("    .message(").append(ExportUtil.jsString(d.claimMessage)).append(")\n");
+        }
+    }
+
     private static String consequenceMethod(String c) {
         return switch (c == null ? "drop" : c.toLowerCase(Locale.ROOT)) {
             case "delete" -> "consequenceDelete";
@@ -240,5 +279,57 @@ public final class KubeExporter {
             case "hardcore" -> "viewerHardcore";
             default -> "viewerOverlay";
         };
+    }
+
+    /**
+     * Builds the {@code event.curioRuntime(...)} block for one draft's runtime rows
+     * (empty string when the draft has no target or no equip/unequip rows).
+     */
+    public static String exportCurioRuntimeBody(RestrictionDraft d) {
+        if (d.matchers.isEmpty() || (d.ringEquip.isEmpty() && d.ringUnequip.isEmpty())) {
+            return "";
+        }
+        String target = d.matchers.get(0);
+        if (target == null || target.isBlank()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("  event.curioRuntime(curio => {\n");
+        sb.append("    curio.target(").append(ExportUtil.jsString(target)).append(")\n");
+        for (RestrictionDraft.RuntimeStageRow row : d.ringEquip) {
+            if (row.stage == null || row.stage.isBlank()) {
+                continue;
+            }
+            // equip defaults: add=true, log=false — emit flags only when non-default
+            boolean emitAdd = !row.add;
+            boolean emitLog = row.log;
+            sb.append("        .equip(").append(ExportUtil.jsString(row.stage));
+            if (emitAdd || emitLog) {
+                sb.append(", ").append(row.add);
+            }
+            if (emitLog) {
+                sb.append(", true");
+            }
+            sb.append(")\n");
+        }
+        for (RestrictionDraft.RuntimeStageRow row : d.ringUnequip) {
+            if (row.stage == null || row.stage.isBlank()) {
+                continue;
+            }
+            // unequip defaults: add=false, log=false — emit add when true, log when true
+            boolean emitAdd = row.add;
+            boolean emitLog = row.log;
+            sb.append("        .unequip(").append(ExportUtil.jsString(row.stage));
+            if (emitAdd || emitLog) {
+                sb.append(", ").append(row.add);
+            }
+            if (emitLog) {
+                sb.append(", true");
+            }
+            sb.append(")\n");
+        }
+        sb.append("      ;\n");
+        sb.append("  });\n");
+        return sb.toString();
     }
 }

@@ -19,6 +19,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
+import net.neoforged.fml.ModList;
 import net.unfamily.anotherstages.AnotherStages;
 import net.unfamily.anotherstages.client.ClientStageCache;
 import net.unfamily.anotherstages.item.AsItems;
@@ -69,6 +70,20 @@ public final class AnotherStagesJeiPlugin implements IModPlugin {
                 registration.addRecipeCategoryDecorator(rawType, StageRecipeLockDecorator.INSTANCE);
             }
         });
+        // Forestry CE registers custom JEI types (bare IForestryRecipe). Decorate them even if
+        // getAllRecipeTypes() has not listed a Forestry category yet.
+        if (ModList.get().isLoaded("forestry")) {
+            for (String path : List.of(
+                    "carpenter", "centrifuge", "fabricator", "fermenter",
+                    "moistener", "smelter", "squeezer", "still")) {
+                RecipeType<Object> forestryType = RecipeType.create("forestry", path, Object.class);
+                if (seen.add(forestryType.getUid())) {
+                    @SuppressWarnings({"unchecked", "rawtypes"})
+                    RecipeType rawType = forestryType;
+                    registration.addRecipeCategoryDecorator(rawType, StageRecipeLockDecorator.INSTANCE);
+                }
+            }
+        }
     }
 
     @Override
@@ -129,6 +144,10 @@ public final class AnotherStagesJeiPlugin implements IModPlugin {
         if (StageItemHandler.hasLoadedRestrictions()) {
             for (Item item : BuiltInRegistries.ITEM) {
                 if (AsItems.isHardcorePlaceholder(item)) {
+                    continue;
+                }
+                // Stage Bundle stays listed in JEI even if a pack rule would hide it.
+                if (net.unfamily.anotherstages.item.curio.AsCurioItems.isStageBundle(item)) {
                     continue;
                 }
                 if (StageItemRvHelper.modeFor(player, level, item) == StageItemRvHelper.Mode.HIDE) {

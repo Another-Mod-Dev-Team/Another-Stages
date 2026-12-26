@@ -165,11 +165,64 @@ public final class StageGenFileWriter {
         root.addProperty("type", StageGenPaths.jsonType(draft.category));
         Files.writeString(file, ExportUtil.GSON.toJson(root) + "\n", StandardCharsets.UTF_8);
 
+        // Curio stage runtime sidecar (only when ITEM draft carries runtime rows)
+        writeCurioRuntimeSidecar(draft);
+
         String display = StageGenPaths.displayJsonPath(draft.category);
         return new Result(true, display, Component.translatable(
                 "screen.another_stages.stage_generator.save.ok_json",
                 display,
                 StageGenPaths.displayFirstDatapackRoot()));
+    }
+
+    /**
+     * Writes/updates the generated {@code curio_runtime} JSON sidecar for the draft's target
+     * (merge by target id; removes the rule when the draft no longer has runtime rows).
+     */
+    private static void writeCurioRuntimeSidecar(RestrictionDraft draft) throws IOException {
+        Path file = StageGenPaths.resolveCurioRuntimeJsonFile();
+        if (file == null) {
+            return;
+        }
+        Files.createDirectories(file.getParent());
+        JsonObject root;
+        if (Files.isRegularFile(file)) {
+            root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+        } else {
+            root = new JsonObject();
+            root.addProperty("type", "another_stages:curio_runtime");
+            root.add("rules", new JsonArray());
+        }
+        if (!root.has("rules") || !root.get("rules").isJsonArray()) {
+            root.add("rules", new JsonArray());
+        }
+        JsonArray rules = root.getAsJsonArray("rules");
+        JsonObject neu = JsonExporter.curioRuntimeRuleObject(draft);
+        String target = neu != null ? neu.get("target").getAsString() : null;
+        if (target == null && draft.matchers != null && !draft.matchers.isEmpty()) {
+            target = draft.matchers.get(0);
+        }
+        boolean replacedRule = false;
+        if (target != null) {
+            for (int i = 0; i < rules.size(); i++) {
+                JsonElement el = rules.get(i);
+                if (el.isJsonObject() && el.getAsJsonObject().has("target")
+                        && target.equals(el.getAsJsonObject().get("target").getAsString())) {
+                    if (neu != null) {
+                        rules.set(i, neu);
+                    } else {
+                        rules.remove(i);
+                    }
+                    replacedRule = true;
+                    break;
+                }
+            }
+        }
+        if (!replacedRule && neu != null) {
+            rules.add(neu);
+        }
+        root.addProperty("type", "another_stages:curio_runtime");
+        Files.writeString(file, ExportUtil.GSON.toJson(root) + "\n", StandardCharsets.UTF_8);
     }
 
     private static Result saveKube(RestrictionDraft draft) throws IOException {
@@ -197,6 +250,7 @@ public final class StageGenFileWriter {
             entries.get(i).kubeEntryIndex = i;
         }
         Files.writeString(file, KubeExporter.exportFile(draft.category, entries), StandardCharsets.UTF_8);
+
         String display = StageGenPaths.displayKubePath(draft.category);
         return new Result(true, display, Component.translatable(
                 "screen.another_stages.stage_generator.save.ok_kube",

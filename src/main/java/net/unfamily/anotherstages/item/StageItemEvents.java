@@ -75,6 +75,8 @@ public final class StageItemEvents {
 
     /**
      * Blocks world pickup when an active rule sets {@code can_pickup: false}.
+     * When {@code bundle_pickup} resolves true for the blocking rule and an equipped
+     * stage bundle exists, the item is parked in the bundle instead of cancelling.
      */
     @SubscribeEvent
     public static void onItemPickup(ItemEntityPickupEvent.Pre event) {
@@ -90,6 +92,25 @@ public final class StageItemEvents {
                 StageItemHandler.findPickupBlockingRule(player, player.level(), stack.getItem());
         if (blocking == null) {
             return;
+        }
+        // Bundle redirect: locked item goes into an equipped stage_bundle when
+        // bundle_pickup resolves true and the bundle flag is on. Absent bundle keeps
+        // the current cancel behavior.
+        if (net.unfamily.anotherstages.config.AsConfig.itemBundleEnabled()
+                && blocking.bundlePickup()
+                && player instanceof ServerPlayer serverPlayer) {
+            ItemStack remainder = net.unfamily.anotherstages.item.curio.StageBundleItem
+                    .insertIntoEquippedBundle(serverPlayer, stack);
+            if (remainder.isEmpty()) {
+                event.getItemEntity().setItem(ItemStack.EMPTY);
+                event.setCanPickup(TriState.FALSE);
+                return;
+            }
+            if (remainder.getCount() < stack.getCount()) {
+                event.getItemEntity().setItem(remainder);
+                event.setCanPickup(TriState.FALSE);
+                return;
+            }
         }
         Component message = StageItemHandler.resolvePickupMessage(blocking);
         if (message != null && player instanceof ServerPlayer serverPlayer) {

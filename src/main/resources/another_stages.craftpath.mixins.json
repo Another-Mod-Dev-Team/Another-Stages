@@ -73,7 +73,18 @@
     "refinedstorage.PatternGridCreatePatternPacketMixin",
     "refinedstorage.AutocraftingRequestPacketMixin",
     "refinedstorage.AutocraftingNetworkComponentImplMixin",
-    "refinedstorage.AutocrafterBlockEntityMixin"
+    "refinedstorage.AutocrafterBlockEntityMixin",
+    "forestry.WorktableTileMixin",
+    "forestry.WorktableSlotMixin",
+    "forestry.TileCarpenterMixin",
+    "forestry.TileCentrifugeMixin",
+    "forestry.TileSqueezerMixin",
+    "forestry.TileStillMixin",
+    "forestry.TileFermenterMixin",
+    "forestry.TileSmelterMixin",
+    "forestry.TileFabricatorMixin",
+    "forestry.TileMoistenerMixin",
+    "forestry.AlvearyHygroregulatorBlockEntityMixin"
   ],
   "client": [
     "advancedae.ReactionChamberCategoryMixin"

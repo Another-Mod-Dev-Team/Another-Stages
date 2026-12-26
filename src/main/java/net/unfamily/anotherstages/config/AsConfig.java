@@ -176,10 +176,31 @@ public final class AsConfig {
             .define("integrateddynamics", true);
 
     public static final ModConfigSpec.BooleanValue MIXIN_FORESTRY = BUILDER
-            .comment("Gate Forestry CE Worktable path coverage.")
+            .comment("Gate Forestry CE Worktable and machine recipe path coverage.")
             .gameRestart()
             .define("forestry", true);
 
+    public static final ModConfigSpec.BooleanValue MIXIN_CLAIM_INTERACT = BUILDER
+            .comment("Gate break / place / use / explosions inside stage-locked Library claims.")
+            .gameRestart()
+            .define("claim_interact", true);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Stage Curios items (require the Curios mod).").push("items");
+    }
+
+    /** When false the stage bundle is completely inert: no redirect, no release. */
+    public static final ModConfigSpec.BooleanValue ITEM_BUNDLE = BUILDER
+            .comment("Stage Bundle enabled (curio storage that parks locked items, right-click releases unlocked ones).")
+            .gameRestart()
+            .define("bundle", true);
+
+    /** Master switch of the Curio stage runtime (curio_runtime rules on any item id). */
+    public static final ModConfigSpec.BooleanValue ITEM_RING = BUILDER
+            .comment("Curio stage runtime enabled (equip/unequip stage rules for item ids in Curios slots).")
+            .gameRestart()
+            .define("ring", true);
 
     static {
         BUILDER.pop();
@@ -374,6 +395,17 @@ public final class AsConfig {
         return loaded(MIXIN_FORESTRY, true);
     }
 
+    public static boolean mixinClaimInteract() {
+        return loaded(MIXIN_CLAIM_INTERACT, true);
+    }
+
+    public static boolean itemBundleEnabled() {
+        return loaded(ITEM_BUNDLE, true);
+    }
+
+    public static boolean itemRingEnabled() {
+        return loaded(ITEM_RING, true);
+    }
 
     private static boolean loaded(ModConfigSpec.BooleanValue value, boolean defaultIfUnloaded) {
         if (!SPEC.isLoaded()) {

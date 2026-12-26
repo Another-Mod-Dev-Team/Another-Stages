@@ -115,6 +115,7 @@ public final class StageGenPaths {
             case RECIPE -> "stage_generator_recipes.json";
             case BLOCK -> "stage_generator_blocks.json";
             case GUI -> "stage_generator_guis.json";
+            case CLAIM -> "stage_generator_claims.json";
         };
     }
 
@@ -124,6 +125,7 @@ public final class StageGenPaths {
             case RECIPE -> "stage_generator_recipes.js";
             case BLOCK -> "stage_generator_blocks.js";
             case GUI -> "stage_generator_guis.js";
+            case CLAIM -> "stage_generator_claims.js";
         };
     }
 
@@ -133,7 +135,35 @@ public final class StageGenPaths {
             case RECIPE -> "another_stages:stage_recipe";
             case BLOCK -> "another_stages:stage_block";
             case GUI -> "another_stages:stage_gui";
+            case CLAIM -> "another_stages:stage_claim";
         };
+    }
+
+    /** Absolute file for the curio_runtime bundle produced alongside ITEM drafts. */
+    public static Path resolveCurioRuntimeJsonFile() {
+        String raw = firstDatapackPathConfig();
+        if (raw.isBlank()) {
+            return null;
+        }
+        Path root = gameDir().resolve(raw).normalize();
+        Path dataRoot = resolveDataRoot(root, raw);
+        return dataRoot
+                .resolve(LOAD_NS)
+                .resolve("load")
+                .resolve("stage_generator_curio_runtime.json");
+    }
+
+    public static String displayCurioRuntimeJsonPath() {
+        Path abs = resolveCurioRuntimeJsonFile();
+        if (abs == null) {
+            return "(no bootstrap.datapack_paths)";
+        }
+        Path game = gameDir().normalize();
+        try {
+            return game.relativize(abs.normalize()).toString().replace('\\', '/');
+        } catch (IllegalArgumentException ex) {
+            return abs.toString().replace('\\', '/');
+        }
     }
 
     /** Library-style known_stages JSON under the Stage Generator datapack root. */

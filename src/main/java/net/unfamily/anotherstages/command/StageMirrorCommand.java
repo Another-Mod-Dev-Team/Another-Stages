@@ -68,6 +68,11 @@ public final class StageMirrorCommand {
             builder.then(Commands.literal("edit").executes(StageMirrorCommand::executeEdit));
         }
 
+        CommandNode<CommandSourceStack> claimRoot = dispatcher.getRoot().getChild("iska_lib_claim");
+        if (claimRoot != null) {
+            builder.then(mirrorLiteral("claim", claimRoot));
+        }
+
         dispatcher.register(builder);
     }
 

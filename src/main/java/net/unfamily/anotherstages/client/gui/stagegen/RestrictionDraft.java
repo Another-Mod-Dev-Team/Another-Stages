@@ -18,7 +18,8 @@ public final class RestrictionDraft {
         ITEM,
         RECIPE,
         BLOCK,
-        GUI
+        GUI,
+        CLAIM
     }
 
     public enum TableKind {
@@ -80,8 +81,12 @@ public final class RestrictionDraft {
     public boolean caseMain = false;
     public boolean caseOff = false;
     public boolean caseInventory = false;
+    public boolean caseArmor = false;
+    public boolean caseCurio = false;
     public int inventoryTicks = 30;
     public boolean canPickup = true;
+    /** null = dynamic default (true when canPickup is false), else explicit override. */
+    public Boolean bundlePickup = null;
     public boolean pickupMessageDefault = false;
     public String pickupMessage = "";
     public String consequence = "drop";
@@ -89,6 +94,28 @@ public final class RestrictionDraft {
     public boolean hideItemName = true;
     public final List<String> tooltips = new ArrayList<>();
     public boolean hideDefaultTooltips = false;
+
+    // Curio stage runtime (rules for the edited item id itself)
+    public static final class RuntimeStageRow {
+        public String stage = "";
+        public boolean add = true;
+        public boolean log = false;
+
+        public RuntimeStageRow() {}
+
+        public RuntimeStageRow(String stage, boolean add, boolean log) {
+            this.stage = stage == null ? "" : stage;
+            this.add = add;
+            this.log = log;
+        }
+
+        public RuntimeStageRow copy() {
+            return new RuntimeStageRow(stage, add, log);
+        }
+    }
+
+    public final List<RuntimeStageRow> ringEquip = new ArrayList<>();
+    public final List<RuntimeStageRow> ringUnequip = new ArrayList<>();
 
     // Recipes
     public final List<String> recipes = new ArrayList<>();
@@ -115,6 +142,11 @@ public final class RestrictionDraft {
     public int maxSlots = 0;
     public boolean guiMessageDefault = true;
     public String guiMessage = "";
+
+    // Claims (Library admin claim id + optional named lock rule)
+    public String claimId = "";
+    public String claimRule = "";
+    public String claimMessage = "";
 
     public RestrictionDraft() {
         stages.add(new StageRow("player", "", false));
@@ -145,6 +177,7 @@ public final class RestrictionDraft {
                 d.blockOpen = true;
                 d.guiMessageDefault = true;
             }
+            case CLAIM -> d.claimMessage = "";
         }
         return d;
     }
@@ -175,6 +208,8 @@ public final class RestrictionDraft {
                     blockedItems.add(itemId);
                 }
             }
+            case CLAIM -> {
+            }
         }
     }
 
@@ -186,6 +221,12 @@ public final class RestrictionDraft {
             out.add("main_hand");
             out.add("off_hand");
             out.add("inventory");
+            if (caseArmor) {
+                out.add("case_armor");
+            }
+            if (caseCurio) {
+                out.add("case_curio");
+            }
             return out;
         }
         if (caseRight) {
@@ -202,6 +243,12 @@ public final class RestrictionDraft {
         }
         if (caseInventory) {
             out.add("inventory");
+        }
+        if (caseArmor) {
+            out.add("case_armor");
+        }
+        if (caseCurio) {
+            out.add("case_curio");
         }
         return out;
     }
@@ -231,8 +278,13 @@ public final class RestrictionDraft {
         root.addProperty("caseMain", caseMain);
         root.addProperty("caseOff", caseOff);
         root.addProperty("caseInventory", caseInventory);
+        root.addProperty("caseArmor", caseArmor);
+        root.addProperty("caseCurio", caseCurio);
         root.addProperty("inventoryTicks", inventoryTicks);
         root.addProperty("canPickup", canPickup);
+        if (bundlePickup != null) {
+            root.addProperty("bundlePickup", bundlePickup);
+        }
         root.addProperty("pickupMessageDefault", pickupMessageDefault);
         root.addProperty("pickupMessage", pickupMessage);
         root.addProperty("consequence", consequence);
@@ -264,6 +316,27 @@ public final class RestrictionDraft {
         root.addProperty("maxSlots", maxSlots);
         root.addProperty("guiMessageDefault", guiMessageDefault);
         root.addProperty("guiMessage", guiMessage);
+        root.addProperty("claimId", claimId == null ? "" : claimId);
+        root.addProperty("claimRule", claimRule == null ? "" : claimRule);
+        root.addProperty("claimMessage", claimMessage == null ? "" : claimMessage);
+        JsonArray ringEquipArr = new JsonArray();
+        for (RuntimeStageRow row : ringEquip) {
+            JsonObject o = new JsonObject();
+            o.addProperty("stage", row.stage);
+            o.addProperty("add", row.add);
+            o.addProperty("log", row.log);
+            ringEquipArr.add(o);
+        }
+        root.add("ringEquip", ringEquipArr);
+        JsonArray ringUnequipArr = new JsonArray();
+        for (RuntimeStageRow row : ringUnequip) {
+            JsonObject o = new JsonObject();
+            o.addProperty("stage", row.stage);
+            o.addProperty("add", row.add);
+            o.addProperty("log", row.log);
+            ringUnequipArr.add(o);
+        }
+        root.add("ringUnequip", ringUnequipArr);
         return root;
     }
 
@@ -271,7 +344,12 @@ public final class RestrictionDraft {
         JsonObject root = JsonParser.parseString(json).getAsJsonObject();
         RestrictionDraft d = new RestrictionDraft();
         d.stages.clear();
-        d.category = Category.valueOf(root.get("category").getAsString());
+        String cat = str(root, "category", "ITEM");
+        try {
+            d.category = Category.valueOf(cat);
+        } catch (IllegalArgumentException ignored) {
+            d.category = Category.ITEM;
+        }
         d.id = str(root, "id", "");
         d.kubeEntryIndex = root.has("kubeEntryIndex") ? root.get("kubeEntryIndex").getAsInt() : -1;
         d.stagesLogic = str(root, "stagesLogic", "AND");
@@ -293,8 +371,13 @@ public final class RestrictionDraft {
         d.caseMain = bool(root, "caseMain", false);
         d.caseOff = bool(root, "caseOff", false);
         d.caseInventory = bool(root, "caseInventory", false);
+        d.caseArmor = bool(root, "caseArmor", false);
+        d.caseCurio = bool(root, "caseCurio", false);
         d.inventoryTicks = root.has("inventoryTicks") ? root.get("inventoryTicks").getAsInt() : 30;
         d.canPickup = bool(root, "canPickup", true);
+        d.bundlePickup = root.has("bundlePickup") && root.get("bundlePickup").isJsonPrimitive()
+                ? root.get("bundlePickup").getAsBoolean()
+                : null;
         d.pickupMessageDefault = bool(root, "pickupMessageDefault", false);
         d.pickupMessage = str(root, "pickupMessage", "");
         d.consequence = str(root, "consequence", "drop");
@@ -327,6 +410,25 @@ public final class RestrictionDraft {
         d.maxSlots = root.has("maxSlots") ? root.get("maxSlots").getAsInt() : 0;
         d.guiMessageDefault = bool(root, "guiMessageDefault", true);
         d.guiMessage = str(root, "guiMessage", "");
+        d.claimId = str(root, "claimId", "");
+        d.claimRule = str(root, "claimRule", "");
+        d.claimMessage = str(root, "claimMessage", "");
+        if (root.has("ringEquip") && root.get("ringEquip").isJsonArray()) {
+            for (JsonElement el : root.getAsJsonArray("ringEquip")) {
+                if (el.isJsonObject()) {
+                    JsonObject o = el.getAsJsonObject();
+                    d.ringEquip.add(new RuntimeStageRow(str(o, "stage", ""), bool(o, "add", true), bool(o, "log", false)));
+                }
+            }
+        }
+        if (root.has("ringUnequip") && root.get("ringUnequip").isJsonArray()) {
+            for (JsonElement el : root.getAsJsonArray("ringUnequip")) {
+                if (el.isJsonObject()) {
+                    JsonObject o = el.getAsJsonObject();
+                    d.ringUnequip.add(new RuntimeStageRow(str(o, "stage", ""), bool(o, "add", false), bool(o, "log", false)));
+                }
+            }
+        }
         d.ensureId();
         return d;
     }

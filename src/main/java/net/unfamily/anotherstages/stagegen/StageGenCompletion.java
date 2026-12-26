@@ -23,7 +23,7 @@ public final class StageGenCompletion {
         if (d == null) {
             return Status.fail("screen.another_stages.stage_generator.complete.missing_draft");
         }
-        if (!hasNamedStage(d)) {
+        if (d.category != RestrictionDraft.Category.CLAIM && !hasNamedStage(d)) {
             return Status.fail("screen.another_stages.stage_generator.complete.need_stage");
         }
         return switch (d.category) {
@@ -31,6 +31,7 @@ public final class StageGenCompletion {
             case RECIPE -> evaluateRecipe(d);
             case BLOCK -> evaluateBlock(d);
             case GUI -> evaluateGui(d);
+            case CLAIM -> evaluateClaim(d);
         };
     }
 
@@ -84,4 +85,16 @@ public final class StageGenCompletion {
         }
         return Status.ok();
     }
+
+    private static Status evaluateClaim(RestrictionDraft d) {
+        if (d.claimId == null || d.claimId.isBlank()) {
+            return Status.fail("screen.another_stages.stage_generator.complete.need_claim");
+        }
+        boolean namedRule = d.claimRule != null && !d.claimRule.isBlank();
+        if (!namedRule && !hasNamedStage(d)) {
+            return Status.fail("screen.another_stages.stage_generator.complete.need_stage_or_rule");
+        }
+        return Status.ok();
+    }
+
 }

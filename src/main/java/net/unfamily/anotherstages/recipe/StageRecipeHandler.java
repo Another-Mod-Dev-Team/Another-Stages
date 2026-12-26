@@ -14,6 +14,7 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.unfamily.anotherstages.compat.create.CreateRecipeIds;
 import net.unfamily.anotherstages.compat.enderio.EnderIoRecipeIds;
+import net.unfamily.anotherstages.compat.forestry.ForestryRecipeIds;
 import net.unfamily.anotherstages.compat.mekanism.MekRecipeIds;
 import net.unfamily.anotherstages.recipe.RecipeInstanceIds;
 import net.unfamily.anotherstages.restriction.RestrictionPriority;
@@ -558,7 +559,17 @@ public final class StageRecipeHandler {
                 new LinkedHashSet<>(EnderIoRecipeIds.matchIds(recipeId, holder));
         out.addAll(MekRecipeIds.matchIds(recipeId, holder));
         out.addAll(CreateRecipeIds.matchIds(recipeId, holder));
+        out.addAll(forestryMatchIdsSoft(recipeId, holder));
         return new ArrayList<>(out);
+    }
+
+    private static List<ResourceLocation> forestryMatchIdsSoft(
+            @Nullable ResourceLocation recipeId, @Nullable RecipeHolder<?> holder) {
+        try {
+            return ForestryRecipeIds.matchIds(recipeId, holder);
+        } catch (LinkageError ignored) {
+            return List.of();
+        }
     }
 
     private static boolean matchesIoWrapper(

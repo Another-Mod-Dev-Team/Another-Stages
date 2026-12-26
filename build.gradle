@@ -26,6 +26,10 @@ repositories {
         content { includeGroup 'maven.modrinth' }
     }
     maven {
+        url = 'https://maven.theillusivec4.top/'
+        content { includeGroup 'top.theillusivec4.curios' }
+    }
+    maven {
         url = 'https://www.cursemaven.com'
         content { includeGroup 'curse.maven' }
     }
@@ -50,6 +54,19 @@ repositories {
         name = 'JitPack'
         url = 'https://jitpack.io'
         content { includeGroup 'com.github.rtyley' }
+    }
+    maven {
+        url = 'https://chocolateminecraft.com/maven'
+        content {
+            includeGroup 'xaero.lib'
+            includeGroup 'xaero.map'
+            includeGroup 'xaero.minimap'
+            includeGroup 'xaero.pac'
+        }
+    }
+    maven {
+        url = 'https://maven.tysontheember.dev'
+        content { includeGroupByRegex '(dev|net)\\.tysontheember(\\..*)?' }
     }
 }
 
@@ -105,9 +122,18 @@ configurations {
 
 dependencies {
     // Required: Iskandert's Library (1.21.1 twin)
-    def iskaLibJar = file('../Iskandert-Library-1.21.1/build/libs/iska_lib-1.14.0.1.0.jar')
+    def iskaLibJar = file('../Iskandert-Library-1.21.1/build/libs/iska_lib-1.16.0.0.0.jar')
+    if (!iskaLibJar.exists()) {
+        iskaLibJar = file('../Iskandert-Library-1.21.1/build/libs/iska_lib-1.15.0.0.0.jar')
+    }
+    if (!iskaLibJar.exists()) {
+        iskaLibJar = file('../Iskandert-Library-1.21.1/build/libs/iska_lib-1.14.0.1.0.jar')
+    }
     if (!iskaLibJar.exists()) {
         iskaLibJar = file('../Iskandert-Library-1.21.1/build/libs/iska_lib-1.14.0.0.0.jar')
+    }
+    if (!iskaLibJar.exists()) {
+        iskaLibJar = file('libs/iska_lib-1.16.0.0.0.jar')
     }
     if (!iskaLibJar.exists()) {
         iskaLibJar = file('libs/iska_lib-1.14.0.1.0.jar')
@@ -248,6 +274,13 @@ dependencies {
     localRuntime "curse.maven:ftb-library-forge-404465:8569579"
     localRuntime "curse.maven:ftb-teams-forge-404468:8724782"
     localRuntime "curse.maven:architectury-api-419699:${architectury_curse_file}"
+    // Maps — all loaded together (they do not collide)
+    localRuntime "dev.ftb.mods:ftb-chunks-neoforge:2101.1.24"
+    localRuntime "curse.maven:journeymap-32274:${journeymap_file_id}"
+    localRuntime "xaero.map:xaeroworldmap-neoforge-1.21.1:1.46.0"
+    localRuntime "xaero.minimap:xaerominimap-neoforge-1.21.1:26.5.0"
+    localRuntime "xaero.lib:xaerolib-neoforge-1.21.1:1.7.1"
+    localRuntime "dev.tysontheember.embersatlas:embersatlas-neoforge-1.21.1:1.2.1"
 
     // Recipe viewers
     def itemListMod = findProperty('runtime_itemlist_mod') ?: 'jei'
@@ -301,6 +334,10 @@ dependencies {
     // Mekanism (Formulaic Assemblicator + QIO craft gates) — always as runtime dep when jar resolves
     compileOnly "curse.maven:mekanism-268560:${mekanism_file_id}"
     localRuntime "curse.maven:mekanism-268560:${mekanism_file_id}"
+
+    // Curios (API compileOnly; runtime jar for smoke tests). 9.5.1 = latest stable for 1.21.1 line minus one.
+    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+    localRuntime "top.theillusivec4.curios:curios-neoforge:${curios_version}"
 
     // KubeJS (CurseMaven; API may also resolve from Latvian)
     compileOnly "curse.maven:kubejs-238086:${kubejs_file_id}"

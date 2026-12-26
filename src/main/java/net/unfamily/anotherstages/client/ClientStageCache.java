@@ -33,6 +33,11 @@ public final class ClientStageCache {
         collectSymmetricDiff(TEAM, team, changed);
 
         boolean firstSync = !everApplied;
+        // Identical resync must not bump revision: JEI fingerprint includes it and would
+        // rebuild hidden ingredients/recipes every time the server repeats the same stages.
+        if (!firstSync && changed.isEmpty()) {
+            return;
+        }
         PLAYER.clear();
         WORLD.clear();
         TEAM.clear();
@@ -48,7 +53,7 @@ public final class ClientStageCache {
         everApplied = true;
         revision++;
 
-        // JEI fingerprint always updates via revision; world mesh rebuild only when camouflage stages change.
+        // World mesh rebuild only when camouflage stages change; JEI follows revision.
         if (firstSync || intersectsCamouflageStages(changed)) {
             onChanged.run();
         }

@@ -61,7 +61,10 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
         MENU_TYPES,
         STRING_ENTRY,
         KNOWN_STAGES,
-        KNOWN_STAGE_ENTRY
+        KNOWN_STAGE_ENTRY,
+        RUNTIME,
+        RUNTIME_EQUIP,
+        RUNTIME_UNEQUIP
     }
 
     private record AreaButton(String labelKey, RestrictionDraft.Category category) {}
@@ -70,7 +73,8 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             new AreaButton("screen.another_stages.stage_generator.cat.items", RestrictionDraft.Category.ITEM),
             new AreaButton("screen.another_stages.stage_generator.cat.recipes", RestrictionDraft.Category.RECIPE),
             new AreaButton("screen.another_stages.stage_generator.cat.blocks", RestrictionDraft.Category.BLOCK),
-            new AreaButton("screen.another_stages.stage_generator.cat.guis", RestrictionDraft.Category.GUI)
+            new AreaButton("screen.another_stages.stage_generator.cat.guis", RestrictionDraft.Category.GUI),
+            new AreaButton("screen.another_stages.stage_generator.cat.claims", RestrictionDraft.Category.CLAIM)
     );
 
     private static final int FORM_LEFT = StageGeneratorMenu.LIST_X + 4;
@@ -194,6 +198,8 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
                     buildStringList();
             case KNOWN_STAGES -> buildKnownStagesList();
             case KNOWN_STAGE_ENTRY -> buildKnownStageEntry();
+            case RUNTIME -> buildRuntimeSub();
+            case RUNTIME_EQUIP, RUNTIME_UNEQUIP -> buildRuntimeRows();
             default -> {
                 subView = SubView.ENTRY_EDIT;
                 rebuild();
@@ -569,9 +575,10 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             }
             case STAGE_ENTRY -> {
                 RestrictionDraft d = draft();
-                if (d != null && editingStageIndex >= 0 && editingStageIndex < d.stages.size()
+                List<RestrictionDraft.StageRow> rows = stageRows(d);
+                if (d != null && editingStageIndex >= 0 && editingStageIndex < rows.size()
                         && stageIdBox != null) {
-                    d.stages.get(editingStageIndex).id = stageIdBox.getValue().trim();
+                    rows.get(editingStageIndex).id = stageIdBox.getValue().trim();
                 }
                 subView = SubView.STAGES;
                 editingStageIndex = -1;
@@ -750,6 +757,9 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
         if (!d.menuTypes.isEmpty() && d.menuTypes.get(0) != null && !d.menuTypes.get(0).isBlank()) {
             return d.menuTypes.get(0);
         }
+        if (d.claimId != null && !d.claimId.isBlank()) {
+            return d.claimId;
+        }
         for (RestrictionDraft.StageRow row : d.stages) {
             if (row != null && row.id != null && !row.id.isBlank()) {
                 return row.type + ":" + row.id;
@@ -766,6 +776,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             case RECIPE -> "screen.another_stages.stage_generator.browse.recipes";
             case BLOCK -> "screen.another_stages.stage_generator.browse.blocks";
             case GUI -> "screen.another_stages.stage_generator.browse.guis";
+            case CLAIM -> "screen.another_stages.stage_generator.browse.claims";
         };
         list.addLabel(titleKey);
 
@@ -848,6 +859,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             case RECIPE -> "screen.another_stages.stage_generator.editor.recipes";
             case BLOCK -> "screen.another_stages.stage_generator.editor.blocks";
             case GUI -> "screen.another_stages.stage_generator.editor.guis";
+            case CLAIM -> "screen.another_stages.stage_generator.editor.claims";
         };
         addFormLabel(FORM_LEFT, 8, FORM_WIDTH, titleKey);
 
@@ -864,6 +876,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             case RECIPE -> buildRecipeEntryFields(draft);
             case BLOCK -> buildBlockEntryFields(draft);
             case GUI -> buildGuiEntryFields(draft);
+            case CLAIM -> buildClaimEntryFields(draft);
         }
 
         if (!st.ready()) {
@@ -919,7 +932,17 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
         addFormToggle(formColX(1, 2), row, formColW(1, 2), "screen.another_stages.stage_generator.field.hide_item_name_label",
                 () -> draft.hideItemName, v -> draft.hideItemName = v);
 
-        row = 112;
+        row = 108;
+        // bundle_pickup 3-state cycle: dynamic default -> true -> false
+        addFormLabel(formColX(0, 2), row, formColW(0, 2), "screen.another_stages.stage_generator.field.bundle_pickup");
+        addFormCycle(formColX(1, 2), row, formColW(1, 2), 12,
+                Component.literal(bundlePickupLabel(draft.bundlePickup)),
+                delta -> {
+                    draft.bundlePickup = stepBundlePickup(draft.bundlePickup, delta);
+                    rebuild();
+                });
+
+        row = 124;
         addFormLabel(formColX(0, 2), row, formColW(0, 2), "screen.another_stages.stage_generator.field.inventory_ticks");
         ticksBox = addFormBox(formColX(1, 2), row, formColW(1, 2), 12, String.valueOf(draft.inventoryTicks), 8, v -> {
             try {
@@ -927,6 +950,91 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             } catch (Exception ignored) {
             }
         });
+
+        // Curio stage runtime nav (rules for the edited item id itself)
+        row = 140;
+        addFormButton(FORM_LEFT, row, FORM_WIDTH, 14,
+                Component.translatable("screen.another_stages.stage_generator.table.open.curio_runtime",
+                        draft.ringEquip.size() + draft.ringUnequip.size()),
+                () -> openSub(SubView.RUNTIME));
+    }
+
+    private static String bundlePickupLabel(Boolean value) {
+        if (value == null) {
+            return "bundle_pickup: auto";
+        }
+        return "bundle_pickup: " + value;
+    }
+
+    private static Boolean stepBundlePickup(Boolean current, int delta) {
+        // cycle: null -> true -> false -> null (delta ±1)
+        if (current == null) {
+            return delta >= 0 ? Boolean.TRUE : Boolean.FALSE;
+        }
+        if (current) {
+            return delta >= 0 ? Boolean.FALSE : null;
+        }
+        return delta >= 0 ? null : Boolean.TRUE;
+    }
+
+    private void buildRuntimeSub() {
+        RestrictionDraft draft = draft();
+        if (draft == null) {
+            subView = SubView.ENTRY_EDIT;
+            rebuild();
+            return;
+        }
+        addFormLabel(FORM_LEFT, 8, FORM_WIDTH, "screen.another_stages.stage_generator.table.title.curio_runtime");
+        int row = 24;
+        String target = draft.matchers.isEmpty() ? "(no item id)" : draft.matchers.get(0);
+        addFormLabel(FORM_LEFT, row, FORM_WIDTH, Component.literal("target: " + target));
+        row += 16;
+        addFormButton(FORM_LEFT, row, FORM_WIDTH / 2 - 2, 14,
+                Component.translatable("screen.another_stages.stage_generator.table.open.equip", draft.ringEquip.size()),
+                () -> openSub(SubView.RUNTIME_EQUIP));
+        addFormButton(FORM_LEFT + FORM_WIDTH / 2 + 2, row, FORM_WIDTH / 2 - 2, 14,
+                Component.translatable("screen.another_stages.stage_generator.table.open.unequip", draft.ringUnequip.size()),
+                () -> openSub(SubView.RUNTIME_UNEQUIP));
+        addBottomButton(doneLabel(), this::navigateUp);
+    }
+
+    /** Shared editor for RUNTIME_EQUIP / RUNTIME_UNEQUIP row lists. */
+    private void buildRuntimeRows() {
+        boolean equip = subView == SubView.RUNTIME_EQUIP;
+        RestrictionDraft draft = draft();
+        if (draft == null) {
+            subView = SubView.RUNTIME;
+            rebuild();
+            return;
+        }
+        List<RestrictionDraft.RuntimeStageRow> rows = equip ? draft.ringEquip : draft.ringUnequip;
+        addFormLabel(FORM_LEFT, 8, FORM_WIDTH,
+                equip ? "screen.another_stages.stage_generator.table.title.runtime_equip"
+                        : "screen.another_stages.stage_generator.table.title.runtime_unequip");
+        int row = 24;
+        for (int i = 0; i < rows.size(); i++) {
+            RestrictionDraft.RuntimeStageRow r = rows.get(i);
+            int idx = i;
+            final int rowY = row;
+            // stage box
+            var box = addFormBox(FORM_LEFT, rowY, FORM_WIDTH - 120, 12, r.stage, 48, v -> r.stage = v == null ? "" : v.trim());
+            // add toggle
+            addFormToggle(FORM_LEFT + FORM_WIDTH - 118, rowY, 60,
+                    equip ? "screen.another_stages.stage_generator.field.runtime_add_equip"
+                            : "screen.another_stages.stage_generator.field.runtime_add_unequip",
+                    () -> r.add, v -> r.add = v);
+            // delete button
+            addFormButton(FORM_LEFT + FORM_WIDTH - 50, rowY, 40, 12, Component.literal("X"), () -> {
+                rows.remove(idx);
+                rebuild();
+            });
+            row += 16;
+        }
+        addBottomButton(Component.translatable("screen.another_stages.stage_generator.side.new"), () -> {
+            rows.add(new RestrictionDraft.RuntimeStageRow("", equip, false));
+            rebuild();
+        });
+        addBottomButton(doneLabel(), this::navigateUp);
     }
 
     private void buildRecipeEntryFields(RestrictionDraft draft) {
@@ -1031,6 +1139,26 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
         });
     }
 
+    private void buildClaimEntryFields(RestrictionDraft draft) {
+        int navY = 38;
+        int navH = 14;
+        addFormButton(FORM_LEFT, navY, FORM_WIDTH, navH,
+                Component.translatable("screen.another_stages.stage_generator.table.open.stages", draft.stages.size()),
+                () -> openSub(SubView.STAGES));
+
+        addFormLabel(FORM_LEFT, 58, FORM_WIDTH, "screen.another_stages.stage_generator.field.claim_id");
+        addFormBox(FORM_LEFT, 68, FORM_WIDTH, 12, draft.claimId == null ? "" : draft.claimId, 64,
+                v -> draft.claimId = v == null ? "" : v.trim());
+
+        addFormLabel(FORM_LEFT, 86, FORM_WIDTH, "screen.another_stages.stage_generator.field.claim_rule");
+        addFormBox(FORM_LEFT, 96, FORM_WIDTH, 12, draft.claimRule == null ? "" : draft.claimRule, 96,
+                v -> draft.claimRule = v == null ? "" : v.trim());
+
+        addFormLabel(FORM_LEFT, 114, FORM_WIDTH, "screen.another_stages.stage_generator.field.claim_message");
+        addFormBox(FORM_LEFT, 124, FORM_WIDTH, 12, draft.claimMessage == null ? "" : draft.claimMessage, 128,
+                v -> draft.claimMessage = v == null ? "" : v.trim());
+    }
+
     private void buildCases() {
         RestrictionDraft draft = draft();
         if (draft == null) {
@@ -1061,6 +1189,12 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             row += 18;
             addFormToggle(FORM_LEFT, row, FORM_WIDTH, "screen.another_stages.stage_generator.field.case_inventory",
                     () -> draft.caseInventory, v -> draft.caseInventory = v);
+            row += 18;
+            addFormToggle(FORM_LEFT, row, FORM_WIDTH, "screen.another_stages.stage_generator.field.case_armor",
+                    () -> draft.caseArmor, v -> draft.caseArmor = v);
+            row += 18;
+            addFormToggle(FORM_LEFT, row, FORM_WIDTH, "screen.another_stages.stage_generator.field.case_curio",
+                    () -> draft.caseCurio, v -> draft.caseCurio = v);
             row += 18;
         }
         addFormToggle(FORM_LEFT, row, FORM_WIDTH, "screen.another_stages.stage_generator.field.pickup_msg_default",
@@ -1244,6 +1378,13 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
         menu.setGhostStack(new ItemStack(item), false);
     }
 
+    private List<RestrictionDraft.StageRow> stageRows(@Nullable RestrictionDraft d) {
+        if (d == null) {
+            return List.of();
+        }
+        return d.stages;
+    }
+
     private void buildStageList() {
         RestrictionDraft draft = draft();
         if (draft == null) {
@@ -1251,16 +1392,17 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             rebuild();
             return;
         }
+        List<RestrictionDraft.StageRow> rows = stageRows(draft);
         int listTop = addListSearchBar(6);
         StageGenScrollList list = createList(listTop, contentBottom());
         list.addLabel("screen.another_stages.stage_generator.table.title.stages");
-        if (draft.stages.isEmpty()) {
+        if (rows.isEmpty()) {
             list.addLabel("screen.another_stages.stage_generator.stages.empty");
         } else {
             int shown = 0;
-            for (int i = 0; i < draft.stages.size(); i++) {
+            for (int i = 0; i < rows.size(); i++) {
                 int idx = i;
-                RestrictionDraft.StageRow row = draft.stages.get(i);
+                RestrictionDraft.StageRow row = rows.get(i);
                 String label = row.type + " | " + (row.id == null || row.id.isBlank() ? "…" : row.id)
                         + " | is=" + row.is;
                 if (!matchesSearch(label)) {
@@ -1275,17 +1417,17 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             }
         }
         addBottomButton(Component.translatable("screen.another_stages.stage_generator.side.new"), () -> {
-            draft.stages.add(new RestrictionDraft.StageRow());
-            openStageEntry(draft.stages.size() - 1);
+            rows.add(new RestrictionDraft.StageRow("player", "", false));
+            openStageEntry(rows.size() - 1);
         });
         addBottomButton(Component.translatable("screen.another_stages.stage_generator.side.delete"), () -> {
-            if (!draft.stages.isEmpty()) {
-                int idx = editingStageIndex >= 0 && editingStageIndex < draft.stages.size()
+            if (!rows.isEmpty()) {
+                int idx = editingStageIndex >= 0 && editingStageIndex < rows.size()
                         ? editingStageIndex
-                        : draft.stages.size() - 1;
-                draft.stages.remove(idx);
-                if (draft.stages.isEmpty()) {
-                    draft.stages.add(new RestrictionDraft.StageRow());
+                        : rows.size() - 1;
+                rows.remove(idx);
+                if (rows.isEmpty()) {
+                    rows.add(new RestrictionDraft.StageRow());
                 }
             }
             editingStageIndex = -1;
@@ -1297,7 +1439,8 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
 
     private void openStageEntry(int index) {
         RestrictionDraft draft = draft();
-        if (draft == null || index < 0 || index >= draft.stages.size()) {
+        List<RestrictionDraft.StageRow> rows = stageRows(draft);
+        if (draft == null || index < 0 || index >= rows.size()) {
             return;
         }
         editingStageIndex = index;
@@ -1308,12 +1451,13 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
 
     private void buildStageEntry() {
         RestrictionDraft draft = draft();
-        if (draft == null || editingStageIndex < 0 || editingStageIndex >= draft.stages.size()) {
+        List<RestrictionDraft.StageRow> rows = stageRows(draft);
+        if (draft == null || editingStageIndex < 0 || editingStageIndex >= rows.size()) {
             subView = SubView.STAGES;
             rebuild();
             return;
         }
-        RestrictionDraft.StageRow row = draft.stages.get(editingStageIndex);
+        RestrictionDraft.StageRow row = rows.get(editingStageIndex);
 
         addFormLabel(FORM_LEFT, 8, FORM_WIDTH, "screen.another_stages.stage_generator.stages.entry_title");
         addFormLabel(FORM_LEFT, 22, FORM_WIDTH, "screen.another_stages.stage_generator.table.col.type");

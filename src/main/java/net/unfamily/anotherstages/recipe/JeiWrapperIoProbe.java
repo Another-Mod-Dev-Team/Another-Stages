@@ -1,7 +1,9 @@
 package net.unfamily.anotherstages.recipe;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.unfamily.anotherstages.util.StageIdMatchers;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,12 +29,22 @@ public final class JeiWrapperIoProbe {
         if (recipeView == null) {
             return null;
         }
-        return CLASS_TO_RECIPE_TYPE.get(recipeView.getClass().getSimpleName());
+        ResourceLocation mapped = CLASS_TO_RECIPE_TYPE.get(recipeView.getClass().getSimpleName());
+        if (mapped != null) {
+            return mapped;
+        }
+        if (recipeView instanceof Recipe<?> recipe) {
+            return BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType());
+        }
+        return null;
     }
 
     public static boolean outputsMatch(@Nullable Object recipeView, List<String> outputs) {
         if (outputs == null || outputs.isEmpty()) {
             return true;
+        }
+        if (recipeView instanceof Recipe<?> recipe) {
+            return RecipeIoProbe.outputsMatch(recipe, outputs);
         }
         for (ItemStack stack : stacksFrom(recipeView, "outputs")) {
             if (!stack.isEmpty() && StageIdMatchers.matchesItem(stack.getItem(), outputs)) {
@@ -45,6 +57,9 @@ public final class JeiWrapperIoProbe {
     public static boolean inputsMatch(@Nullable Object recipeView, List<String> inputs) {
         if (inputs == null || inputs.isEmpty()) {
             return true;
+        }
+        if (recipeView instanceof Recipe<?> recipe) {
+            return RecipeIoProbe.inputsMatch(recipe, inputs);
         }
         for (ItemStack stack : stacksFrom(recipeView, "inputs")) {
             if (!stack.isEmpty() && StageIdMatchers.matchesItem(stack.getItem(), inputs)) {

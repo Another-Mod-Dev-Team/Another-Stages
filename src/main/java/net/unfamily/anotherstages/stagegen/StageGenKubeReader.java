@@ -64,6 +64,7 @@ public final class StageGenKubeReader {
             if (lone != null && hasUsefulContent(lone)) {
                 out.add(lone);
             }
+            attachCurioRuntime(category, out, raw);
             return out;
         }
         for (int i = 0; i < bodyStarts.size(); i++) {
@@ -75,6 +76,7 @@ public final class StageGenKubeReader {
                 out.add(draft);
             }
         }
+        attachCurioRuntime(category, out, raw);
         return out;
     }
 
@@ -82,6 +84,10 @@ public final class StageGenKubeReader {
         int warn = body.indexOf("// # Dont'");
         if (warn >= 0) {
             body = body.substring(0, warn);
+        }
+        int runtime = body.indexOf("event.curioRuntime");
+        if (runtime >= 0) {
+            body = body.substring(0, runtime);
         }
         // Drop a lone closing `})` of the file wrapper if it leaked into the last entry.
         int close = body.lastIndexOf("\n})");
@@ -91,6 +97,70 @@ public final class StageGenKubeReader {
         return body;
     }
 
+    /** Restores {@code curioRuntime.target(...)} rows onto ITEM drafts with the same first matcher. */
+    private static void attachCurioRuntime(RestrictionDraft.Category category, List<RestrictionDraft> drafts, String raw) {
+        if (category != RestrictionDraft.Category.ITEM || drafts == null || raw == null) {
+            return;
+        }
+        Matcher target = Pattern.compile("curio\\.target\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)").matcher(raw);
+        List<Integer> starts = new ArrayList<>();
+        List<String> ids = new ArrayList<>();
+        while (target.find()) {
+            starts.add(target.start());
+            ids.add(target.group(1));
+        }
+        for (int i = 0; i < ids.size(); i++) {
+            int from = starts.get(i);
+            int to = i + 1 < starts.size() ? starts.get(i + 1) : raw.length();
+            String chain = raw.substring(from, to);
+            RestrictionDraft draft = findDraftByTarget(drafts, ids.get(i));
+            if (draft == null) {
+                continue;
+            }
+            parseRuntimeChain(chain, draft);
+        }
+    }
+
+    private static RestrictionDraft findDraftByTarget(List<RestrictionDraft> drafts, String target) {
+        for (RestrictionDraft d : drafts) {
+            if (d != null && !d.matchers.isEmpty() && target.equals(d.matchers.get(0))) {
+                return d;
+            }
+        }
+        return null;
+    }
+
+    private static void parseRuntimeChain(String chain, RestrictionDraft draft) {
+        draft.ringEquip.clear();
+        draft.ringUnequip.clear();
+        Matcher m = Pattern.compile("\\.(equip|unequip)\\s*\\(\\s*(?:'((?:\\\\'|[^'])*)'|\"((?:\\\\\"|[^\"])*)\"|\\[([^\\]]*)])\\s*(?:,\\s*(true|false))?\\s*(?:,\\s*(true|false))?\\s*\\)")
+                .matcher(chain);
+        while (m.find()) {
+            boolean equip = "equip".equals(m.group(1));
+            boolean addDefault = equip;
+            boolean add = m.group(5) != null ? Boolean.parseBoolean(m.group(5)) : addDefault;
+            boolean log = m.group(6) != null && Boolean.parseBoolean(m.group(6));
+            List<String> stages = new ArrayList<>();
+            if (m.group(2) != null) {
+                stages.add(unescape(m.group(2)));
+            } else if (m.group(3) != null) {
+                stages.add(unescape(m.group(3)));
+            } else if (m.group(4) != null) {
+                Matcher s = STRING_IN_ARRAY.matcher(m.group(4));
+                while (s.find()) {
+                    String v = s.group(1) != null ? s.group(1) : s.group(2);
+                    stages.add(unescape(v));
+                }
+            }
+            List<RestrictionDraft.RuntimeStageRow> dest = equip ? draft.ringEquip : draft.ringUnequip;
+            for (String stage : stages) {
+                if (stage != null && !stage.isBlank()) {
+                    dest.add(new RestrictionDraft.RuntimeStageRow(stage, add, log));
+                }
+            }
+        }
+    }
+
     private static boolean hasUsefulContent(RestrictionDraft d) {
         return !d.matchers.isEmpty()
                 || !d.recipes.isEmpty()
@@ -98,6 +168,7 @@ public final class StageGenKubeReader {
                 || !d.inputs.isEmpty()
                 || !d.menus.isEmpty()
                 || !d.menuTypes.isEmpty()
+                || (d.claimId != null && !d.claimId.isBlank())
                 || d.stages.stream().anyMatch(s -> s.id != null && !s.id.isBlank());
     }
 
@@ -121,6 +192,8 @@ public final class StageGenKubeReader {
         d.caseMain = false;
         d.caseOff = false;
         d.caseInventory = false;
+        d.caseArmor = false;
+        d.caseCurio = false;
         d.casesAll = false;
 
         if (body.contains(".logicOr()")) {
@@ -209,6 +282,16 @@ public final class StageGenKubeReader {
         if (canPickup.find()) {
             d.canPickup = Boolean.parseBoolean(canPickup.group(1));
         }
+        Matcher bundlePickup = Pattern.compile("\\.bundlePickup\\s*\\(\\s*(true|false)\\s*\\)").matcher(body);
+        if (bundlePickup.find()) {
+            d.bundlePickup = Boolean.parseBoolean(bundlePickup.group(1));
+        }
+        if (body.contains(".caseArmor()")) {
+            d.caseArmor = true;
+        }
+        if (body.contains(".caseCurio()")) {
+            d.caseCurio = true;
+        }
         if (body.contains(".pickupMessage(true)")) {
             d.pickupMessageDefault = true;
         }
@@ -244,6 +327,19 @@ public final class StageGenKubeReader {
         }
         if (body.contains(".hideDefaultTooltips(true)")) {
             d.hideDefaultTooltips = true;
+        }
+
+        Matcher claimId = Pattern.compile("\\.claim\\s*\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)").matcher(body);
+        if (claimId.find()) {
+            d.claimId = unescape(claimId.group(1));
+        }
+        Matcher claimRule = Pattern.compile("\\.rule\\s*\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)").matcher(body);
+        if (claimRule.find()) {
+            d.claimRule = unescape(claimRule.group(1));
+        }
+        Matcher claimMsg = Pattern.compile("\\.message\\s*\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)").matcher(body);
+        if (claimMsg.find() && category == RestrictionDraft.Category.CLAIM) {
+            d.claimMessage = unescape(claimMsg.group(1));
         }
 
         Matcher tip = Pattern.compile("\\.tooltip\\s*\\(\\s*Text\\.of\\s*\\(\\s*'((?:\\\\'|[^'])*)'\\s*\\)\\s*\\)").matcher(body);

@@ -11,4 +11,6 @@ public final class StageRestrictionsKubeEvent implements KubeEvent {
     public final RecipeRestrictionManager recipes = new RecipeRestrictionManager();
     public final BlockRestrictionManager blocks = new BlockRestrictionManager();
     public final GuiRestrictionManager guis = new GuiRestrictionManager();
+    public final CurioRuntimeRestrictionManager curioRuntime = new CurioRuntimeRestrictionManager();
+    public final ClaimRestrictionManager claims = new ClaimRestrictionManager();
 }

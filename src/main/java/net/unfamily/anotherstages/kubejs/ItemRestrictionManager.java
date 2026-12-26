@@ -165,6 +165,27 @@ public final class ItemRestrictionManager {
             return this;
         }
 
+        /**
+         * Redirects blocked pickups and drop/delete sweeps into an equipped stage bundle.
+         * Default is dynamic: {@code true} when {@code can_pickup} is {@code false}, else {@code false}.
+         */
+        public ItemRestrictBuilder bundlePickup(boolean bundlePickup) {
+            rule.bundlePickupExplicit = java.util.Optional.of(bundlePickup);
+            return this;
+        }
+
+        /** Adds {@code case_armor}: throttled sweep on the 4 armor slots (explicit opt-in). */
+        public ItemRestrictBuilder caseArmor() {
+            addOther(StageItemHandler.CASE_ARMOR);
+            return this;
+        }
+
+        /** Adds {@code case_curio}: throttled sweep on all Curios slots (explicit opt-in). */
+        public ItemRestrictBuilder caseCurio() {
+            addOther(StageItemHandler.CASE_CURIO);
+            return this;
+        }
+
         /** Opt into default pickup-denied action-bar lang, or silence with {@code false}. */
         public ItemRestrictBuilder pickupMessage(boolean useDefault) {
             rule.pickupMessageComponent = null;
@@ -416,6 +437,18 @@ public final class ItemRestrictionManager {
             }
             ifRule.otherCase.add(StageItemHandler.CASE_INVENTORY);
             inventoryTicksOverride = StageItemHandler.normalizeInventoryTicks(ticks);
+            return this;
+        }
+
+        /** Adds {@code case_armor} to this branch: throttled sweep on the 4 armor slots. */
+        public ItemBranchBuilder caseArmor() {
+            addOther(StageItemHandler.CASE_ARMOR);
+            return this;
+        }
+
+        /** Adds {@code case_curio} to this branch: throttled sweep on all Curios slots. */
+        public ItemBranchBuilder caseCurio() {
+            addOther(StageItemHandler.CASE_CURIO);
             return this;
         }
 

@@ -188,7 +188,7 @@ public class StageItemHandler {
         if (!(player instanceof ServerPlayer) || player.level().isClientSide()) {
             return;
         }
-        
+
         ServerPlayer serverPlayer = (ServerPlayer) player;
         Level level = player.level();
         
@@ -589,6 +589,10 @@ public class StageItemHandler {
 
                     // can_pickup defaults to true (legacy packs unchanged)
                     rule.canPickup = !ruleObj.has("can_pickup") || ruleObj.get("can_pickup").getAsBoolean();
+                    // bundle_pickup: explicit value wins; default is dynamic (true when can_pickup is false)
+                    rule.bundlePickupExplicit = ruleObj.has("bundle_pickup") && ruleObj.get("bundle_pickup").isJsonPrimitive()
+                            ? java.util.Optional.of(ruleObj.get("bundle_pickup").getAsBoolean())
+                            : java.util.Optional.empty();
                     // pickup_message: blank = silent (same model as stage_block break_message)
                     if (ruleObj.has("pickup_message") && ruleObj.get("pickup_message").isJsonPrimitive()) {
                         rule.pickupMessage = ruleObj.get("pickup_message").getAsString();
@@ -887,6 +891,8 @@ public class StageItemHandler {
     public static final String[] ALL_OTHER_CASES = {"right_click", "left_click", "main_hand", "off_hand"};
 
     public static final String CASE_INVENTORY = "inventory";
+    public static final String CASE_ARMOR = "case_armor";
+    public static final String CASE_CURIO = "case_curio";
 
     /**
      * Expands {@code "all"} to the four legacy click/hand cases.
@@ -898,12 +904,20 @@ public class StageItemHandler {
         }
         boolean hasAll = false;
         boolean keepInventory = false;
+        boolean keepArmor = false;
+        boolean keepCurio = false;
         for (String s : otherCase) {
             if ("all".equalsIgnoreCase(s)) {
                 hasAll = true;
             }
             if (CASE_INVENTORY.equalsIgnoreCase(s)) {
                 keepInventory = true;
+            }
+            if (CASE_ARMOR.equalsIgnoreCase(s)) {
+                keepArmor = true;
+            }
+            if (CASE_CURIO.equalsIgnoreCase(s)) {
+                keepCurio = true;
             }
         }
         if (!hasAll) {
@@ -915,6 +929,12 @@ public class StageItemHandler {
         }
         if (keepInventory) {
             otherCase.add(CASE_INVENTORY);
+        }
+        if (keepArmor) {
+            otherCase.add(CASE_ARMOR);
+        }
+        if (keepCurio) {
+            otherCase.add(CASE_CURIO);
         }
     }
 
@@ -995,6 +1015,10 @@ public class StageItemHandler {
      * Applies {@code cases: ["inventory"]} consequences to the player's own inventory
      * (items + armor + offhand). Throttle is per-rule via {@link StageItemRule#inventoryTicks}.
      * Does not touch open container/chest slots.
+     * Also sweeps {@code case_armor} (the 4 armor slots) and {@code case_curio} (all Curios
+     * slots — silent no-op when Curios is absent). Both are explicit opt-ins, never part of
+     * {@code "all"}. With {@code bundle_pickup} and an equipped stage bundle, drop/delete
+     * consequences park the item in the bundle instead.
      */
     public static void applyInventoryCases(ServerPlayer player) {
         if (player == null || player.level().isClientSide() || !hasLoadedRestrictions()) {
@@ -1013,23 +1037,171 @@ public class StageItemHandler {
 
                 if (rule.otherCase.contains(CASE_INVENTORY)
                         && checkStageConditions(rule, player, level)) {
-                    applyInventoryForMatchers(player, inv, rule.items, rule.exclude, rule.consequence);
+                    applyInventoryForMatchers(player, inv, rule.items, rule.exclude, rule.consequence, rule.bundlePickup());
+                }
+
+                if (rule.otherCase.contains(CASE_ARMOR)
+                        && checkStageConditions(rule, player, level)) {
+                    applyArmorForMatchers(player, rule.items, rule.exclude, rule.consequence, rule.bundlePickup());
+                }
+
+                if (rule.otherCase.contains(CASE_CURIO)
+                        && checkStageConditions(rule, player, level)) {
+                    applyCurioForMatchers(player, rule.items, rule.exclude, rule.consequence, rule.bundlePickup());
                 }
 
                 if (("DEF_OR".equals(rule.stagesLogic) || "DEF_AND".equals(rule.stagesLogic))
                         && rule.ifConditions != null && !rule.ifConditions.isEmpty()) {
                     for (StageItemIfRule ifRule : rule.ifConditions) {
-                        if (!ifRule.otherCase.contains(CASE_INVENTORY)) {
+                        if (!ifRule.otherCase.contains(CASE_INVENTORY)
+                                && !ifRule.otherCase.contains(CASE_ARMOR)
+                                && !ifRule.otherCase.contains(CASE_CURIO)) {
                             continue;
                         }
                         if (!checkIfRuleConditions(ifRule, rule, player, level)) {
                             continue;
                         }
-                        applyInventoryForMatchers(player, inv, ifRule.items, ifRule.exclude, ifRule.consequence);
+                        if (ifRule.otherCase.contains(CASE_INVENTORY)) {
+                            applyInventoryForMatchers(player, inv, ifRule.items, ifRule.exclude, ifRule.consequence, rule.bundlePickup());
+                        }
+                        if (ifRule.otherCase.contains(CASE_ARMOR)) {
+                            applyArmorForMatchers(player, ifRule.items, ifRule.exclude, ifRule.consequence, rule.bundlePickup());
+                        }
+                        if (ifRule.otherCase.contains(CASE_CURIO)) {
+                            applyCurioForMatchers(player, ifRule.items, ifRule.exclude, ifRule.consequence, rule.bundlePickup());
+                        }
                     }
                 }
             }
         }
+    }
+
+    /** Sweeps the 4 armor slots ({@link net.minecraft.world.entity.player.Inventory#armor}). */
+    private static void applyArmorForMatchers(
+            ServerPlayer player,
+            List<String> items,
+            List<String> exclude,
+            String consequence,
+            boolean bundlePickup) {
+        if (consequence == null || consequence.isBlank()) {
+            return;
+        }
+        var inv = player.getInventory();
+        int size = inv.armor.size();
+        for (int i = 0; i < size; i++) {
+            ItemStack stack = inv.armor.get(i);
+            if (stack.isEmpty() || !isItemAffected(stack.getItem(), items, exclude)) {
+                continue;
+            }
+            applyEquippedSlotConsequence(player, inv.armor, i, consequence, bundlePickup);
+        }
+    }
+
+    /** Sweeps all Curios slots; silent no-op when Curios is not installed. */
+    private static void applyCurioForMatchers(
+            ServerPlayer player,
+            List<String> items,
+            List<String> exclude,
+            String consequence,
+            boolean bundlePickup) {
+        if (consequence == null || consequence.isBlank()) {
+            return;
+        }
+        net.unfamily.anotherstages.item.curio.AsCurios.forEachSlot(player, (stack, clear) -> {
+            if (!isItemAffected(stack.getItem(), items, exclude)) {
+                return;
+            }
+            if (stack.getItem() instanceof net.unfamily.anotherstages.item.curio.StageBundleItem) {
+                return; // never eject the bundle itself
+            }
+            applyCurioSlotConsequence(player, stack.copy(), clear, consequence, bundlePickup);
+        });
+    }
+
+    /** Applies a consequence to one equipped armor slot (with bundle redirect). */
+    private static boolean applyEquippedSlotConsequence(
+            ServerPlayer player,
+            net.minecraft.core.NonNullList<ItemStack> armorList,
+            int slot,
+            String consequence,
+            boolean bundlePickup) {
+        ItemStack stack = armorList.get(slot).copy();
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (bundlePickup && redirectIntoEquippedBundle(player, stack)) {
+            armorList.set(slot, ItemStack.EMPTY);
+            return true;
+        }
+        switch (consequence.toLowerCase()) {
+            case "drop":
+            case "block_drop":
+                player.drop(stack, false);
+                armorList.set(slot, ItemStack.EMPTY);
+                player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                        "message.iska_utils.item_restriction.dropped"), true);
+                return true;
+            case "delete":
+            case "block_delete":
+                armorList.set(slot, ItemStack.EMPTY);
+                player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                        "message.iska_utils.item_restriction.deleted"), true);
+                return true;
+            case "block":
+                return false;
+            default:
+                return false;
+        }
+    }
+
+    /** Applies a consequence to one Curios slot (with bundle redirect). */
+    private static boolean applyCurioSlotConsequence(
+            ServerPlayer player,
+            ItemStack stack,
+            Runnable clearSlot,
+            String consequence,
+            boolean bundlePickup) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (bundlePickup && redirectIntoEquippedBundle(player, stack)) {
+            clearSlot.run();
+            return true;
+        }
+        switch (consequence.toLowerCase()) {
+            case "drop":
+            case "block_drop":
+                player.drop(stack, false);
+                clearSlot.run();
+                player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                        "message.iska_utils.item_restriction.dropped"), true);
+                return true;
+            case "delete":
+            case "block_delete":
+                clearSlot.run();
+                player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                        "message.iska_utils.item_restriction.deleted"), true);
+                return true;
+            case "block":
+                return false;
+            default:
+                return false;
+        }
+    }
+
+    /** Shared bundle redirect for drop/delete consequences. True when fully parked. */
+    private static boolean redirectIntoEquippedBundle(ServerPlayer player, ItemStack stack) {
+        if (!net.unfamily.anotherstages.config.AsConfig.itemBundleEnabled()) {
+            return false;
+        }
+        ItemStack remainder = net.unfamily.anotherstages.item.curio.StageBundleItem
+                .insertIntoEquippedBundle(player, stack);
+        if (!remainder.isEmpty()) {
+            return false;
+        }
+        player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                "message.another_stages.bundle_redirect"), true);
+        return true;
     }
 
     private static void applyInventoryForMatchers(
@@ -1037,7 +1209,8 @@ public class StageItemHandler {
             net.minecraft.world.entity.player.Inventory inv,
             List<String> items,
             List<String> exclude,
-            String consequence) {
+            String consequence,
+            boolean bundlePickup) {
         if (consequence == null || consequence.isBlank()) {
             return;
         }
@@ -1049,15 +1222,20 @@ public class StageItemHandler {
             if (!isItemAffected(stack.getItem(), items, exclude)) {
                 continue;
             }
-            applyInventorySlotConsequence(player, i, consequence);
+            applyInventorySlotConsequence(player, i, consequence, bundlePickup);
         }
     }
 
-    private static boolean applyInventorySlotConsequence(ServerPlayer player, int slot, String consequence) {
+    private static boolean applyInventorySlotConsequence(ServerPlayer player, int slot, String consequence, boolean bundlePickup) {
         var inv = player.getInventory();
         ItemStack stack = inv.getItem(slot).copy();
         if (stack.isEmpty()) {
             return false;
+        }
+        // Bundle redirect: only when this rule's bundle_pickup resolves true.
+        if (bundlePickup && redirectIntoEquippedBundle(player, stack)) {
+            inv.setItem(slot, ItemStack.EMPTY);
+            return true;
         }
         switch (consequence.toLowerCase()) {
             case "drop":
@@ -1144,6 +1322,18 @@ public class StageItemHandler {
          * Default true (legacy packs unchanged).
          */
         public boolean canPickup = true;
+        /**
+         * Explicit {@code bundle_pickup} override (JSON {@code bundle_pickup} / Kube
+         * {@code .bundlePickup(...)}). Empty = dynamic default: {@code true} when
+         * {@link #canPickup} is false (the bundle collects instead of cancelling),
+         * otherwise {@code false}.
+         */
+        public java.util.Optional<Boolean> bundlePickupExplicit = java.util.Optional.empty();
+
+        /** Resolved {@code bundle_pickup} value (explicit override or dynamic default). */
+        public boolean bundlePickup() {
+            return bundlePickupExplicit.orElseGet(() -> !canPickup);
+        }
         /**
          * Pickup deny action-bar text: lang key (dotted, no spaces) or literal.
          * Default blank = silent; use {@link StageItemHandler#DEFAULT_PICKUP_MESSAGE} via {@code .pickupMessage(true)}.

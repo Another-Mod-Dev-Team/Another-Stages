@@ -176,7 +176,51 @@ public final class StageRecipeRvHelper {
                 // fall through
             }
         }
+        ResourceLocation forestryId = forestryRecipeIdSoft(recipe);
+        if (forestryId != null) {
+            return forestryId;
+        }
         return advAeReactionIdSoft(recipe);
+    }
+
+    /**
+     * Forestry CE JEI registers unwrapped {@code IForestryRecipe} values (no holder, no
+     * {@code getRegistryName}, no recipe {@code getId()}). Restore the datapack id from the
+     * recovered {@code RecipeHolder}. Soft-reflective so Forestry absence does not break class load.
+     */
+    @Nullable
+    private static Class<?> forestryRecipeInterface;
+    private static boolean forestryRecipeInterfaceResolved;
+
+    @Nullable
+    private static ResourceLocation forestryRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null) {
+            return null;
+        }
+        Class<?> iface = forestryRecipeInterface();
+        if (iface == null || !iface.isInstance(recipe)) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.forestry.ForestryRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static Class<?> forestryRecipeInterface() {
+        if (!forestryRecipeInterfaceResolved) {
+            forestryRecipeInterfaceResolved = true;
+            try {
+                forestryRecipeInterface = Class.forName("forestry.api.core.machines.IForestryRecipe");
+            } catch (ClassNotFoundException | LinkageError ignored) {
+                forestryRecipeInterface = null;
+            }
+        }
+        return forestryRecipeInterface;
     }
 
     /**
@@ -208,12 +252,30 @@ public final class StageRecipeRvHelper {
         if (recipe instanceof RecipeHolder<?> holder) {
             return holder;
         }
+        RecipeHolder<?> forestryHolder = forestryHolderSoft(recipe);
+        if (forestryHolder != null) {
+            return forestryHolder;
+        }
         if (recipeId == null) {
             return null;
         }
-        // Integrated server (SP/dev): resolve RecipeHolder so recipe_types / RecipeIoProbe work for wrappers.
+        // Client RecipeManager is synced on dedicated servers and SP; recover the holder so
+        // recipe_types / outputs / inputs match Forestry (and other) bare JEI recipe values.
         try {
             Minecraft mc = Minecraft.getInstance();
+            if (mc.level != null) {
+                RecipeHolder<?> fromClient = mc.level.getRecipeManager().byKey(recipeId).orElse(null);
+                if (fromClient != null) {
+                    return fromClient;
+                }
+            }
+            if (mc.getConnection() != null) {
+                RecipeHolder<?> fromSync = mc.getConnection().getRecipeManager().byKey(recipeId).orElse(null);
+                if (fromSync != null) {
+                    return fromSync;
+                }
+            }
+            // Integrated server fallback when the client recipe map is not ready yet.
             if (mc.getSingleplayerServer() != null) {
                 return mc.getSingleplayerServer().getRecipeManager().byKey(recipeId).orElse(null);
             }
@@ -221,5 +283,23 @@ public final class StageRecipeRvHelper {
             // dedicated client / early init
         }
         return null;
+    }
+
+    @Nullable
+    private static RecipeHolder<?> forestryHolderSoft(@Nullable Object recipe) {
+        if (recipe == null) {
+            return null;
+        }
+        Class<?> iface = forestryRecipeInterface();
+        if (iface == null || !iface.isInstance(recipe)) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.forestry.ForestryRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
     }
 }
