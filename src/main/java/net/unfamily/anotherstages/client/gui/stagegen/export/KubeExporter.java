@@ -80,6 +80,7 @@ public final class KubeExporter {
             case GUI -> appendGui(sb, d);
             case CLAIM -> {
             }
+            case DIMENSION -> appendDimension(sb, d);
         }
         return sb.toString();
     }
@@ -97,6 +98,7 @@ public final class KubeExporter {
             case BLOCK -> "blocks";
             case GUI -> "guis";
             case CLAIM -> "claims";
+            case DIMENSION -> "dimensions";
         };
     }
 
@@ -255,6 +257,20 @@ public final class KubeExporter {
             sb.append("    .message(true)\n");
         } else if (!d.guiMessage.isBlank()) {
             sb.append("    .message(").append(ExportUtil.jsString(d.guiMessage)).append(")\n");
+        }
+    }
+
+    private static void appendDimension(StringBuilder sb, RestrictionDraft d) {
+        if (!d.dimensions.isEmpty()) {
+            sb.append("    .dimensions(").append(ExportUtil.jsStringArray(d.dimensions)).append(")\n");
+        }
+        if (d.dimFallback != null && !d.dimFallback.isBlank()) {
+            sb.append("    .fallback(").append(ExportUtil.jsString(d.dimFallback.trim())).append(")\n");
+        }
+        if (d.dimMessageDefault) {
+            sb.append("    .message(true)\n");
+        } else if (d.dimMessage != null && !d.dimMessage.isBlank()) {
+            sb.append("    .message(").append(ExportUtil.jsString(d.dimMessage)).append(")\n");
         }
     }
 

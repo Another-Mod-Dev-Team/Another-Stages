@@ -116,6 +116,7 @@ public final class StageGenPaths {
             case BLOCK -> "stage_generator_blocks.json";
             case GUI -> "stage_generator_guis.json";
             case CLAIM -> "stage_generator_claims.json";
+            case DIMENSION -> "stage_generator_dimensions.json";
         };
     }
 
@@ -126,6 +127,7 @@ public final class StageGenPaths {
             case BLOCK -> "stage_generator_blocks.js";
             case GUI -> "stage_generator_guis.js";
             case CLAIM -> "stage_generator_claims.js";
+            case DIMENSION -> "stage_generator_dimensions.js";
         };
     }
 
@@ -136,6 +138,7 @@ public final class StageGenPaths {
             case BLOCK -> "another_stages:stage_block";
             case GUI -> "another_stages:stage_gui";
             case CLAIM -> "another_stages:stage_claim";
+            case DIMENSION -> "another_stages:stage_dimension";
         };
     }
 

@@ -32,6 +32,7 @@ public final class StageGenCompletion {
             case BLOCK -> evaluateBlock(d);
             case GUI -> evaluateGui(d);
             case CLAIM -> evaluateClaim(d);
+            case DIMENSION -> evaluateDimension(d);
         };
     }
 
@@ -93,6 +94,13 @@ public final class StageGenCompletion {
         boolean bind = d.claimId != null && !d.claimId.isBlank();
         if (!bind && !hasNamedStage(d)) {
             return Status.fail("screen.another_stages.stage_generator.complete.need_stage");
+        }
+        return Status.ok();
+    }
+
+    private static Status evaluateDimension(RestrictionDraft d) {
+        if (d.dimensions.isEmpty()) {
+            return Status.fail("screen.another_stages.stage_generator.complete.need_dimensions");
         }
         return Status.ok();
     }

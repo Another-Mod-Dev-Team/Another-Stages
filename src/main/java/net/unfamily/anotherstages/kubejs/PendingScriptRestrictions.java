@@ -21,6 +21,7 @@ public final class PendingScriptRestrictions {
         StageBlockHandler.clearScriptRules();
         StageGuiHandler.clearScriptRules();
         net.unfamily.anotherstages.claim.StageClaimHandler.clearScriptRules();
+        net.unfamily.anotherstages.dimension.StageDimensionHandler.clearScriptRules();
         net.unfamily.anotherstages.item.curio.CurioRuntimeRules.clearScriptRules();
     }
 

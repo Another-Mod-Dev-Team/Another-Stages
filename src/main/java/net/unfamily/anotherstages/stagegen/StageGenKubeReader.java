@@ -170,6 +170,7 @@ public final class StageGenKubeReader {
                 || !d.menuTypes.isEmpty()
                 || (d.claimId != null && !d.claimId.isBlank())
                 || (d.claimRule != null && !d.claimRule.isBlank())
+                || !d.dimensions.isEmpty()
                 || d.stages.stream().anyMatch(s -> s.id != null && !s.id.isBlank());
     }
 
@@ -188,6 +189,7 @@ public final class StageGenKubeReader {
         d.menuTypes.clear();
         d.blockedSlots.clear();
         d.blockedItems.clear();
+        d.dimensions.clear();
         d.caseRight = false;
         d.caseLeft = false;
         d.caseMain = false;
@@ -236,6 +238,7 @@ public final class StageGenKubeReader {
         readStringArrayMethod(body, "excludeRecipes", d.excludeRecipes);
         readStringArrayMethod(body, "menus", d.menus);
         readStringArrayMethod(body, "menuTypes", d.menuTypes);
+        readStringArrayMethod(body, "dimensions", d.dimensions);
         readStringArrayMethod(body, "blockedItems", d.blockedItems);
 
         Matcher slots = Pattern.compile("\\.blockedSlots\\s*\\(\\s*\\[([^]]*)]\\s*\\)").matcher(body);
@@ -391,6 +394,20 @@ public final class StageGenKubeReader {
         }
         if (body.contains(".message(true)")) {
             d.guiMessageDefault = true;
+            d.dimMessageDefault = true;
+        }
+        if (category == RestrictionDraft.Category.DIMENSION) {
+            Matcher dimMsg = Pattern.compile("\\.message\\s*\\(\\s*'((?:\\\\'|[^'])*)'\\s*\\)").matcher(body);
+            if (dimMsg.find()) {
+                d.dimMessageDefault = false;
+                d.dimMessage = unescape(dimMsg.group(1));
+            }
+            Matcher dimFallback = Pattern.compile(
+                    "\\.fallback\\s*\\(\\s*(?:'((?:\\\\'|[^'])*)'|\"((?:\\\\\"|[^\"])*)\")\\s*\\)").matcher(body);
+            if (dimFallback.find()) {
+                String value = dimFallback.group(1) != null ? dimFallback.group(1) : dimFallback.group(2);
+                d.dimFallback = unescape(value == null ? "" : value);
+            }
         }
 
         Matcher corner = Pattern.compile("\\.overlayCorner\\s*\\(\\s*'((?:\\\\'|[^'])*)'\\s*\\)").matcher(body);

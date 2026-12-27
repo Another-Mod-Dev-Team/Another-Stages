@@ -61,6 +61,7 @@ public final class StageGenIcons {
             case BLOCK -> new ItemStack(Items.STONE);
             case GUI -> new ItemStack(Items.CHEST);
             case CLAIM -> new ItemStack(Items.MAP);
+            case DIMENSION -> new ItemStack(Items.ENDER_PEARL);
         };
     }
 }
