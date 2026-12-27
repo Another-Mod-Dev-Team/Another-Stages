@@ -180,7 +180,50 @@ public final class StageRecipeRvHelper {
         if (forestryId != null) {
             return forestryId;
         }
+        ResourceLocation idRecipeId = integratedDynamicsRecipeIdSoft(recipe);
+        if (idRecipeId != null) {
+            return idRecipeId;
+        }
+        ResourceLocation maId = mysticalAgricultureRecipeIdSoft(recipe);
+        if (maId != null) {
+            return maId;
+        }
+        ResourceLocation oritechId = oritechRecipeIdSoft(recipe);
+        if (oritechId != null) {
+            return oritechId;
+        }
+        ResourceLocation neoVitaeId = neoVitaeRecipeIdSoft(recipe);
+        if (neoVitaeId != null) {
+            return neoVitaeId;
+        }
+        ResourceLocation astralId = astralRecipeIdSoft(recipe);
+        if (astralId != null) {
+            return astralId;
+        }
         return advAeReactionIdSoft(recipe);
+    }
+
+    /**
+     * Integrated Dynamics 1.21.1 JEI registers {@code *RecipeJEI} wrappers, not {@code RecipeHolder}.
+     * Soft-reflective so Integrated Dynamics absence does not break class load.
+     */
+    @Nullable
+    private static ResourceLocation integratedDynamicsRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null) {
+            return null;
+        }
+        String name = recipe.getClass().getName();
+        if (!name.startsWith("org.cyclops.integrateddynamicscompat.modcompat.jei.")
+                && !name.startsWith("org.cyclops.cyclopscore.modcompat.jei.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.integrateddynamics.IntegratedDynamicsRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
     }
 
     /**
@@ -256,6 +299,26 @@ public final class StageRecipeRvHelper {
         if (forestryHolder != null) {
             return forestryHolder;
         }
+        RecipeHolder<?> idHolder = integratedDynamicsHolderSoft(recipe);
+        if (idHolder != null) {
+            return idHolder;
+        }
+        RecipeHolder<?> maHolder = mysticalAgricultureHolderSoft(recipe);
+        if (maHolder != null) {
+            return maHolder;
+        }
+        RecipeHolder<?> oritechHolder = oritechHolderSoft(recipe);
+        if (oritechHolder != null) {
+            return oritechHolder;
+        }
+        RecipeHolder<?> neoVitaeHolder = neoVitaeHolderSoft(recipe);
+        if (neoVitaeHolder != null) {
+            return neoVitaeHolder;
+        }
+        RecipeHolder<?> astralHolder = astralHolderSoft(recipe);
+        if (astralHolder != null) {
+            return astralHolder;
+        }
         if (recipeId == null) {
             return null;
         }
@@ -283,6 +346,171 @@ public final class StageRecipeRvHelper {
             // dedicated client / early init
         }
         return null;
+    }
+
+    @Nullable
+    private static RecipeHolder<?> integratedDynamicsHolderSoft(@Nullable Object recipe) {
+        if (recipe == null) {
+            return null;
+        }
+        String name = recipe.getClass().getName();
+        if (!name.startsWith("org.cyclops.integrateddynamicscompat.modcompat.jei.")
+                && !name.startsWith("org.cyclops.cyclopscore.modcompat.jei.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.integrateddynamics.IntegratedDynamicsRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * Mystical Agriculture 1.21.1 JEI registers bare {@code I*Recipe} values.
+     * Soft-reflective so Mystical Agriculture absence does not break class load.
+     */
+    @Nullable
+    private static ResourceLocation mysticalAgricultureRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null) {
+            return null;
+        }
+        String name = recipe.getClass().getName();
+        if (!name.startsWith("com.blakebr0.mysticalagriculture.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName(
+                    "net.unfamily.anotherstages.compat.mysticalagriculture.MysticalAgricultureRecipeIds");
+            Object ma = helper.getMethod("isMaRecipe", Object.class).invoke(null, recipe);
+            if (!(ma instanceof Boolean b) || !b) {
+                return null;
+            }
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> mysticalAgricultureHolderSoft(@Nullable Object recipe) {
+        if (recipe == null) {
+            return null;
+        }
+        String name = recipe.getClass().getName();
+        if (!name.startsWith("com.blakebr0.mysticalagriculture.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName(
+                    "net.unfamily.anotherstages.compat.mysticalagriculture.MysticalAgricultureRecipeIds");
+            Object ma = helper.getMethod("isMaRecipe", Object.class).invoke(null, recipe);
+            if (!(ma instanceof Boolean b) || !b) {
+                return null;
+            }
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * Oritech 1.21.1 JEI registers bare {@code OritechRecipe} values, not {@code RecipeHolder}.
+     * Soft-reflective so Oritech absence does not break class load.
+     */
+    @Nullable
+    private static ResourceLocation oritechRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !"rearth.oritech.init.recipes.OritechRecipe".equals(recipe.getClass().getName())) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.oritech.OritechRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> oritechHolderSoft(@Nullable Object recipe) {
+        if (recipe == null || !"rearth.oritech.init.recipes.OritechRecipe".equals(recipe.getClass().getName())) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.oritech.OritechRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * Neo Vitae JEI registers bare recipe values. Soft-reflective so Neo Vitae absence
+     * does not break class load.
+     */
+    @Nullable
+    private static ResourceLocation neoVitaeRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("com.breakinblocks.neovitae.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.neovitae.NeoVitaeRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> neoVitaeHolderSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("com.breakinblocks.neovitae.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.neovitae.NeoVitaeRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * Astral Sorcery JEI registers bare recipe values. Soft-reflective so Astral absence
+     * does not break class load.
+     */
+    @Nullable
+    private static ResourceLocation astralRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("hellfirepvp.astralsorcery.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.astralsorcery.AstralSorceryRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> astralHolderSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("hellfirepvp.astralsorcery.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.astralsorcery.AstralSorceryRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
     }
 
     @Nullable

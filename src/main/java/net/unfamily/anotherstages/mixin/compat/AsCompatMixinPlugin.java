@@ -85,11 +85,38 @@ public final class AsCompatMixinPlugin implements IMixinConfigPlugin {
         if (lower.contains("mekanism")) {
             return isLoaded("mekanism");
         }
-        if (lower.contains("integrateddynamics") || lower.contains("integratedcrafting")) {
-            return isLoaded("integrateddynamics") || isLoaded("integratedcrafting");
+        if (lower.contains("integratedcrafting")) {
+            return isLoaded("integratedcrafting");
+        }
+        if (lower.contains("integrateddynamics")) {
+            return isLoaded("integrateddynamics");
         }
         if (lower.contains("forestry")) {
             return isLoaded("forestry");
+        }
+        if (lower.contains("farmersdelight")) {
+            return isLoaded("farmersdelight");
+        }
+        if (lower.contains(".powah.") || lower.contains("compat.powah")) {
+            return isLoaded("powah");
+        }
+        if (lower.contains("mysticalagriculture")) {
+            return isLoaded("mysticalagriculture");
+        }
+        if (lower.contains("oritech")) {
+            return isLoaded("oritech");
+        }
+        if (lower.contains("thaumaturge")) {
+            return isLoaded("thaumaturge");
+        }
+        if (lower.contains("neovitae")) {
+            return isLoaded("neovitae");
+        }
+        if (lower.contains("arsnouveau") || lower.contains("ars_nouveau")) {
+            return isLoaded("ars_nouveau");
+        }
+        if (lower.contains("astralsorcery")) {
+            return isLoaded("astralsorcery");
         }
         if (lower.contains("extendedae") || lower.contains("expatternprovider")) {
             return isLoaded("extendedae") || isLoaded("expatternprovider");

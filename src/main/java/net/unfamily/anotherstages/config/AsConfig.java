@@ -175,6 +175,46 @@ public final class AsConfig {
             .gameRestart()
             .define("integrateddynamics", true);
 
+    public static final ModConfigSpec.BooleanValue MIXIN_FARMERSDELIGHT = BUILDER
+            .comment("Gate Farmer's Delight Cooking Pot / Skillet / Cutting Board recipes.")
+            .gameRestart()
+            .define("farmersdelight", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_POWAH = BUILDER
+            .comment("Gate Powah Energizing Orb recipes.")
+            .gameRestart()
+            .define("powah", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_MYSTICALAGRICULTURE = BUILDER
+            .comment("Gate Mystical Agriculture machine and Enchanter recipes.")
+            .gameRestart()
+            .define("mysticalagriculture", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_ORITECH = BUILDER
+            .comment("Gate Oritech process machine, generator, laser, drill, particle, and reactor recipes.")
+            .gameRestart()
+            .define("oritech", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_THAUMATURGE = BUILDER
+            .comment("Gate Thaumaturge Arcane Workbench / Crucible / Infusion / Thaumatorium / Infernal Furnace / Pattern Crafter / dust recipes.")
+            .gameRestart()
+            .define("thaumaturge", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_NEOVITAE = BUILDER
+            .comment("Gate Neo Vitae Ara Vitae / Vitae Link / Tabula / Hellfire Forge / Athanor / Alchemy Array / Sanguine Crafter / meteor recipes.")
+            .gameRestart()
+            .define("neovitae", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_ARS_NOUVEAU = BUILDER
+            .comment("Gate Ars Nouveau Apparatus / Imbuement / Scribes / Ritual Brazier / Crush / Wixie / Crafting Lectern recipes.")
+            .gameRestart()
+            .define("ars_nouveau", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_ASTRALSORCERY = BUILDER
+            .comment("Gate Astral Sorcery Altar / Infuser / Lightwell / Crystallizer / Attunement recipes.")
+            .gameRestart()
+            .define("astralsorcery", true);
+
     public static final ModConfigSpec.BooleanValue MIXIN_FORESTRY = BUILDER
             .comment("Gate Forestry CE Worktable and machine recipe path coverage.")
             .gameRestart()
@@ -398,6 +438,38 @@ public final class AsConfig {
 
     public static boolean mixinForestry() {
         return loaded(MIXIN_FORESTRY, true);
+    }
+
+    public static boolean mixinFarmersDelight() {
+        return loaded(MIXIN_FARMERSDELIGHT, true);
+    }
+
+    public static boolean mixinPowah() {
+        return loaded(MIXIN_POWAH, true);
+    }
+
+    public static boolean mixinMysticalAgriculture() {
+        return loaded(MIXIN_MYSTICALAGRICULTURE, true);
+    }
+
+    public static boolean mixinOritech() {
+        return loaded(MIXIN_ORITECH, true);
+    }
+
+    public static boolean mixinThaumaturge() {
+        return loaded(MIXIN_THAUMATURGE, true);
+    }
+
+    public static boolean mixinNeoVitae() {
+        return loaded(MIXIN_NEOVITAE, true);
+    }
+
+    public static boolean mixinArsNouveau() {
+        return loaded(MIXIN_ARS_NOUVEAU, true);
+    }
+
+    public static boolean mixinAstralSorcery() {
+        return loaded(MIXIN_ASTRALSORCERY, true);
     }
 
     public static boolean mixinClaimInteract() {
