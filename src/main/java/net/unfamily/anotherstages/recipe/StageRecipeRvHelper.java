@@ -188,6 +188,10 @@ public final class StageRecipeRvHelper {
                 // fall through
             }
         }
+        Identifier neoVitaeId = neoVitaeRecipeIdSoft(recipe);
+        if (neoVitaeId != null) {
+            return neoVitaeId;
+        }
         return null;
     }
 
@@ -207,6 +211,10 @@ public final class StageRecipeRvHelper {
             }
             // Ender IO Alloy: keep remapped enderio:smelting/... holder as-is for RV (dual-id in handler).
             return holder;
+        }
+        RecipeHolder<?> neoVitaeHolder = neoVitaeHolderSoft(recipe);
+        if (neoVitaeHolder != null) {
+            return neoVitaeHolder;
         }
         if (recipeId == null) {
             return null;
@@ -252,5 +260,39 @@ public final class StageRecipeRvHelper {
             // dedicated client / early init — id-only matching still works via BY_RECIPE_ID
         }
         return null;
+    }
+
+    /**
+     * Neo Vitae 26 JEI registers bare recipe values. Soft-reflective so Neo Vitae absence
+     * does not break class load. Dedicated clients still get the datapack id from the
+     * category {@code getIdentifier}; holder recovery needs the integrated server.
+     */
+    @Nullable
+    private static Identifier neoVitaeRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("com.breakinblocks.neovitae.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.neovitae.NeoVitaeRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof Identifier identifier ? identifier : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> neoVitaeHolderSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("com.breakinblocks.neovitae.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.neovitae.NeoVitaeRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class, net.minecraft.world.level.Level.class)
+                    .invoke(null, recipe, null);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
     }
 }

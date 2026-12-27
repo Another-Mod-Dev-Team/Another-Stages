@@ -71,6 +71,9 @@ public final class MachineOwnerEvents {
             return;
         }
         BlockEntity be = findBlockEntity(event.getContainer());
+        if (be == null) {
+            be = findBlockEntityFromPos(event.getContainer(), player.level());
+        }
         claimIfNeeded(be, player.getUUID());
     }
 
@@ -105,6 +108,23 @@ public final class MachineOwnerEvents {
         BlockEntity fromApi = findBlockEntityReflect(menu);
         if (fromApi != null) {
             return fromApi;
+        }
+        return null;
+    }
+
+    @Nullable
+    private static BlockEntity findBlockEntityFromPos(AbstractContainerMenu menu, net.minecraft.world.level.Level level) {
+        if (menu == null || level == null) {
+            return null;
+        }
+        try {
+            Method m = menu.getClass().getMethod("getBlockPos");
+            Object value = m.invoke(menu);
+            if (value instanceof net.minecraft.core.BlockPos pos) {
+                return level.getBlockEntity(pos);
+            }
+        } catch (ReflectiveOperationException ignored) {
+            // not a BE-backed menu
         }
         return null;
     }
