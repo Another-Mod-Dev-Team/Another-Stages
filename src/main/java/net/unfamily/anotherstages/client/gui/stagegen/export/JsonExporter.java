@@ -25,7 +25,7 @@ public final class JsonExporter {
     }
 
     public static JsonObject restrictionObject(RestrictionDraft d) {
-        d.ensureId();
+        d.prepareClaimIds();
         return switch (d.category) {
             case ITEM -> item(d);
             case RECIPE -> recipe(d);
@@ -127,10 +127,12 @@ public final class JsonExporter {
     }
 
     private static JsonObject claim(RestrictionDraft d) {
-        JsonObject o = base(d);
-        o.addProperty("claim", d.claimId == null ? "" : d.claimId);
-        if (d.claimRule != null && !d.claimRule.isBlank()) {
-            o.addProperty("rule", d.claimRule);
+        boolean bind = d.claimId != null && !d.claimId.isBlank();
+        JsonObject o = bind ? new JsonObject() : base(d);
+        if (bind) {
+            o.addProperty("id", d.id);
+            o.addProperty("claim", d.claimId);
+            o.addProperty("rule", d.claimRule == null ? "" : d.claimRule);
         }
         if (d.claimMessage != null && !d.claimMessage.isBlank()) {
             o.addProperty("message", d.claimMessage);

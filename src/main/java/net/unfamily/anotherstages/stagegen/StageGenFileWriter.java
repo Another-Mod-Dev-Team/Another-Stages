@@ -148,6 +148,7 @@ public final class StageGenFileWriter {
             root.add("restrictions", new JsonArray());
         }
         JsonArray restrictions = root.getAsJsonArray("restrictions");
+        String previousId = draft.id;
         JsonObject neu = JsonExporter.restrictionObject(draft);
         boolean replaced = false;
         for (int i = 0; i < restrictions.size(); i++) {
@@ -162,6 +163,7 @@ public final class StageGenFileWriter {
         if (!replaced) {
             restrictions.add(neu);
         }
+        dropStaleClaimId(draft, previousId, restrictions);
         root.addProperty("type", StageGenPaths.jsonType(draft.category));
         Files.writeString(file, ExportUtil.GSON.toJson(root) + "\n", StandardCharsets.UTF_8);
 
@@ -358,5 +360,29 @@ public final class StageGenFileWriter {
             return "";
         }
         return s.replace("\\", "\\\\").replace("'", "\\'");
+    }
+
+    /**
+     * When a claim draft changes between rule-only and bind, the JSON {@code id} changes.
+     * Remove the previous object unless that previous id is the named rule that must stay.
+     */
+    private static void dropStaleClaimId(RestrictionDraft draft, String previousId, JsonArray restrictions) {
+        if (draft.category != RestrictionDraft.Category.CLAIM) {
+            return;
+        }
+        if (previousId == null || previousId.isBlank() || previousId.equals(draft.id)) {
+            return;
+        }
+        String rule = draft.claimRule == null ? "" : draft.claimRule.trim();
+        if (!rule.isEmpty() && previousId.equals(rule)) {
+            return;
+        }
+        for (int i = restrictions.size() - 1; i >= 0; i--) {
+            JsonElement el = restrictions.get(i);
+            if (el.isJsonObject() && el.getAsJsonObject().has("id")
+                    && previousId.equals(el.getAsJsonObject().get("id").getAsString())) {
+                restrictions.remove(i);
+            }
+        }
     }
 }

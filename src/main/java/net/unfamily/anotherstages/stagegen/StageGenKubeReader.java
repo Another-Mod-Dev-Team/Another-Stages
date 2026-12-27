@@ -169,6 +169,7 @@ public final class StageGenKubeReader {
                 || !d.menus.isEmpty()
                 || !d.menuTypes.isEmpty()
                 || (d.claimId != null && !d.claimId.isBlank())
+                || (d.claimRule != null && !d.claimRule.isBlank())
                 || d.stages.stream().anyMatch(s -> s.id != null && !s.id.isBlank());
     }
 
