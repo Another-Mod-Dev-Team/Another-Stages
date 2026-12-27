@@ -21,4 +21,9 @@ public final class StageClaimRule {
     public String explosionStagesLogic = "AND";
     public final List<StageCondition> explosionStages = new ArrayList<>();
     public String message = DEFAULT_MESSAGE;
+    /**
+     * Map visibility override for this bind. {@code null} inherits the resolved lock rule
+     * (rule default {@code true}).
+     */
+    public Boolean visible;
 }

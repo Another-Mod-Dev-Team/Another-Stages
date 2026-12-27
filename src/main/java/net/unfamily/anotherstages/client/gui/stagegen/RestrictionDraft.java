@@ -147,6 +147,8 @@ public final class RestrictionDraft {
     public String claimId = "";
     public String claimRule = "";
     public String claimMessage = "";
+    /** Map overlay visibility. Default true. */
+    public boolean claimVisible = true;
 
     public RestrictionDraft() {
         stages.add(new StageRow("player", "", false));
@@ -177,7 +179,10 @@ public final class RestrictionDraft {
                 d.blockOpen = true;
                 d.guiMessageDefault = true;
             }
-            case CLAIM -> d.claimMessage = "";
+            case CLAIM -> {
+                d.claimMessage = "";
+                d.claimVisible = true;
+            }
         }
         return d;
     }
@@ -340,6 +345,7 @@ public final class RestrictionDraft {
         root.addProperty("claimId", claimId == null ? "" : claimId);
         root.addProperty("claimRule", claimRule == null ? "" : claimRule);
         root.addProperty("claimMessage", claimMessage == null ? "" : claimMessage);
+        root.addProperty("claimVisible", claimVisible);
         JsonArray ringEquipArr = new JsonArray();
         for (RuntimeStageRow row : ringEquip) {
             JsonObject o = new JsonObject();
@@ -434,6 +440,7 @@ public final class RestrictionDraft {
         d.claimId = str(root, "claimId", "");
         d.claimRule = str(root, "claimRule", "");
         d.claimMessage = str(root, "claimMessage", "");
+        d.claimVisible = bool(root, "claimVisible", true);
         if (root.has("ringEquip") && root.get("ringEquip").isJsonArray()) {
             for (JsonElement el : root.getAsJsonArray("ringEquip")) {
                 if (el.isJsonObject()) {

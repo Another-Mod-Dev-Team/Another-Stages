@@ -41,6 +41,11 @@ public final class StageClaimBootstrap {
             public boolean isKnownRule(String ruleId) {
                 return StageClaimHandler.hasLockRuleId(ruleId);
             }
+
+            @Override
+            public boolean isClaimMapHidden(String claimId) {
+                return StageClaimHandler.isClaimMapHidden(claimId);
+            }
         });
         StageReloadHooks.Listener previous = StageReloadHooks.getListener();
         StageReloadHooks.setListener(source -> {
@@ -59,5 +64,15 @@ public final class StageClaimBootstrap {
         ResourceManager pending = StageReloadHooks.currentResourceManagerOrNull();
         ResourceManager manager = rm != null ? rm : (pending != null ? pending : (server != null ? server.getResourceManager() : null));
         StageClaimHandler.loadAll(manager);
+        if (server != null) {
+            net.unfamily.iskalib.network.IskaLibNetworking.syncAll(server);
+        }
+    }
+
+    public static void syncMaps() {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null) {
+            net.unfamily.iskalib.network.IskaLibNetworking.syncAll(server);
+        }
     }
 }

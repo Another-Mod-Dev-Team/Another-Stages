@@ -117,6 +117,7 @@
   "screen.another_stages.stage_generator.field.claim_id": "Library claim id (optional)",
   "screen.another_stages.stage_generator.field.claim_rule": "Lock rule id",
   "screen.another_stages.stage_generator.field.claim_message": "Lock message (optional)",
+  "screen.another_stages.stage_generator.field.claim_visible": "Visible on maps",
   "screen.another_stages.stage_generator.field.gui_msg_default": "GUI msg default",
   "screen.another_stages.stage_generator.table.col.type": "Type",
   "screen.another_stages.stage_generator.table.col.id": "Id",

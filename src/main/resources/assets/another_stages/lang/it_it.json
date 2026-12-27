@@ -117,6 +117,7 @@
   "screen.another_stages.stage_generator.field.claim_id": "Id claim Library (opzionale)",
   "screen.another_stages.stage_generator.field.claim_rule": "Id lock rule",
   "screen.another_stages.stage_generator.field.claim_message": "Messaggio lock (opzionale)",
+  "screen.another_stages.stage_generator.field.claim_visible": "Visibile sulle mappe",
   "screen.another_stages.stage_generator.field.gui_msg_default": "Msg GUI default",
   "screen.another_stages.stage_generator.table.col.type": "Tipo",
   "screen.another_stages.stage_generator.table.col.id": "Id",
