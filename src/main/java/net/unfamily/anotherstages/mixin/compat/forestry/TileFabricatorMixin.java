@@ -60,3 +60,4 @@ public abstract class TileFabricatorMixin {
         return ForestryStageGate.blockedMelting(self.getItem(0), (BlockEntity) (Object) self);
     }
 }
+
