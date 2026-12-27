@@ -23,6 +23,7 @@ public final class PendingScriptRestrictions {
         net.unfamily.anotherstages.claim.StageClaimHandler.clearScriptRules();
         net.unfamily.anotherstages.dimension.StageDimensionHandler.clearScriptRules();
         net.unfamily.anotherstages.item.curio.CurioRuntimeRules.clearScriptRules();
+        net.unfamily.anotherstages.spell.StageSpellHandler.clearScriptRules();
     }
 
     public static void enqueue(Runnable commit) {

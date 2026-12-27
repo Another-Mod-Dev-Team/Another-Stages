@@ -33,6 +33,9 @@ public final class AnotherStagesBinding {
     /** Prefer {@code AnotherStagesEvents.restrictions(e => e.dimensions…)}. Kept for retrocompat. */
     @Deprecated
     public final DimensionRestrictionManager dimensions = new DimensionRestrictionManager();
+    /** Prefer {@code AnotherStagesEvents.restrictions(e => e.spells…)}. Kept for retrocompat. */
+    @Deprecated
+    public final SpellRestrictionManager spells = new SpellRestrictionManager();
 
     private AnotherStagesBinding() {}
 

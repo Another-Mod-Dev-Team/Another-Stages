@@ -35,4 +35,11 @@ public final class StageDimensionRule {
     /** Kube {@code Text}/{@code Component}; wins over {@link #message} when set. */
     @Nullable
     public Component messageComponent;
+    /**
+     * Advanced message (Library {@link net.unfamily.iskalib.text.MessageSpec}): color / channel
+     * (chat, action_bar, title) / target selector. Wins over string and plain Component.
+     * Since AS 1.1.0.0.0 (Library 1.16.0.0.0+); legacy string form unchanged.
+     */
+    @Nullable
+    public net.unfamily.iskalib.text.MessageSpec messageSpec;
 }

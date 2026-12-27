@@ -597,6 +597,9 @@ public class StageItemHandler {
                     if (ruleObj.has("pickup_message") && ruleObj.get("pickup_message").isJsonPrimitive()) {
                         rule.pickupMessage = ruleObj.get("pickup_message").getAsString();
                     }
+                    // Advanced dual form: string (legacy action bar) or object (color / channel / target).
+                    rule.pickupMessageSpec = net.unfamily.iskalib.text.MessageSpec.parseFlexible(
+                            ruleObj.get("pickup_message"), LOGGER, "stage_item pickup_message");
                     // inventory_ticks: omit or < 1 → default 30
                     if (ruleObj.has("inventory_ticks") && ruleObj.get("inventory_ticks").isJsonPrimitive()) {
                         rule.inventoryTicks = normalizeInventoryTicks(ruleObj.get("inventory_ticks").getAsInt());
@@ -617,6 +620,11 @@ public class StageItemHandler {
                             || ruleObj.get("hide_item_name").getAsBoolean();
                     if (ruleObj.has("hidden_item_name") && ruleObj.get("hidden_item_name").isJsonPrimitive()) {
                         rule.hiddenItemName = ruleObj.get("hidden_item_name").getAsString();
+                    }
+                    // Advanced object form ({"text": ..., "color": ...}); channel/target ignored for names.
+                    if (ruleObj.has("hidden_item_name") && ruleObj.get("hidden_item_name").isJsonObject()) {
+                        rule.hiddenItemNameSpec = net.unfamily.iskalib.text.MessageSpec.parseFlexible(
+                                ruleObj.get("hidden_item_name"), LOGGER, "stage_item hidden_item_name");
                     }
                     // Recipe-viewer presentation: overlay (default) | hardcore | hide
                     rule.recipeViewer = parseRecipeViewer(ruleObj);
@@ -1011,6 +1019,9 @@ public class StageItemHandler {
         if (rule == null) {
             return null;
         }
+        if (rule.pickupMessageSpec != null) {
+            return rule.pickupMessageSpec.resolveComponent();
+        }
         if (rule.pickupMessageComponent != null) {
             return rule.pickupMessageComponent;
         }
@@ -1018,6 +1029,15 @@ public class StageItemHandler {
             return null;
         }
         return StageBlockHandler.resolveText(rule.pickupMessage);
+    }
+
+    /**
+     * Advanced pickup feedback (color / channel / target), or {@code null} when the rule
+     * has no MessageSpec (callers fall back to {@link #resolvePickupMessage}).
+     */
+    @Nullable
+    public static net.unfamily.iskalib.text.MessageSpec resolvePickupMessageSpec(@Nullable StageItemRule rule) {
+        return rule == null ? null : rule.pickupMessageSpec;
     }
 
     /**
@@ -1398,6 +1418,12 @@ public class StageItemHandler {
         /** Kube {@code Text}/{@code Component} pickup message; wins over {@link #pickupMessage} when set. */
         public Component pickupMessageComponent = null;
         /**
+         * Advanced pickup message (Library {@link net.unfamily.iskalib.text.MessageSpec}): color /
+         * channel (chat, action_bar, title) / target selector. Wins over string and plain Component.
+         * Since AS 1.1.0.0.0 (Library 1.16.0.0.0+); legacy string form unchanged.
+         */
+        public net.unfamily.iskalib.text.MessageSpec pickupMessageSpec = null;
+        /**
          * How often {@code inventory} case scans this player's inventory (server ticks).
          * Default {@link StageItemHandler#DEFAULT_INVENTORY_TICKS}; values {@code < 1} normalize to default.
          */
@@ -1419,6 +1445,11 @@ public class StageItemHandler {
         public String hiddenItemName = "";
         /** KubeJS Component override for the hidden display name (takes priority over the string). */
         public net.minecraft.network.chat.Component hiddenItemNameComponent = null;
+        /**
+         * Advanced hidden display name (Library {@link net.unfamily.iskalib.text.MessageSpec}):
+         * text + color used for presentation; channel / target ignored. Kube builder form.
+         */
+        public net.unfamily.iskalib.text.MessageSpec hiddenItemNameSpec = null;
         /**
          * Recipe-viewer / client presentation when this rule is active:
          * {@code overlay} (default), {@code hardcore}, {@code hide}.

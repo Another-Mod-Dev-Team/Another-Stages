@@ -78,6 +78,7 @@ public final class GuiRestrictionManager {
          */
         public GuiRestrictBuilder message(boolean useDefault) {
             rule.messageComponent = null;
+            rule.messageSpec = null;
             rule.message = useDefault ? StageGuiRule.DEFAULT_MESSAGE : "";
             return this;
         }
@@ -88,6 +89,7 @@ public final class GuiRestrictionManager {
          */
         public GuiRestrictBuilder message(String message) {
             rule.messageComponent = null;
+            rule.messageSpec = null;
             if (message != null) {
                 rule.message = message;
             }
@@ -96,9 +98,22 @@ public final class GuiRestrictionManager {
 
         /** Formatted Kube {@code Text}/{@code Component}; takes priority over string. */
         public GuiRestrictBuilder message(Component component) {
+            rule.messageSpec = null;
             if (component != null) {
                 rule.messageComponent = component;
             }
+            return this;
+        }
+
+        /**
+         * Advanced message ({@code IskaLib.message()} builder): stores the full spec
+         * (text + color + channel + target). Set {@code .display()} explicitly — legacy
+         * verb defaults (action bar) do not apply to the builder.
+         */
+        public GuiRestrictBuilder message(net.unfamily.iskalib.text.MessageBuilder message) {
+            rule.messageComponent = null;
+            rule.message = "";
+            rule.messageSpec = message == null ? null : message.toSpec();
             return this;
         }
 

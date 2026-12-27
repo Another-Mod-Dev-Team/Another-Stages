@@ -79,7 +79,18 @@ public final class ClaimRestrictionManager {
         }
 
         public ClaimLockRuleBuilder message(String message) {
+            lock.messageSpec = null;
             lock.message = message == null ? "" : message;
+            return this;
+        }
+
+        /**
+         * Advanced claim message ({@code IskaLib.message()} builder): stores the full spec
+         * (text + color + channel + target). Set {@code .display()} explicitly — legacy
+         * verb defaults (action bar) do not apply to the builder.
+         */
+        public ClaimLockRuleBuilder message(net.unfamily.iskalib.text.MessageBuilder message) {
+            lock.messageSpec = message == null ? null : message.toSpec();
             return this;
         }
 
@@ -166,7 +177,18 @@ public final class ClaimRestrictionManager {
         }
 
         public ClaimRestrictBuilder message(String message) {
+            rule.messageSpec = null;
             rule.message = message == null ? "" : message;
+            return this;
+        }
+
+        /**
+         * Advanced claim message ({@code IskaLib.message()} builder): stores the full spec
+         * (text + color + channel + target). Ignored when {@code .rule(id)} points at a named
+         * rule (that rule's message wins).
+         */
+        public ClaimRestrictBuilder message(net.unfamily.iskalib.text.MessageBuilder message) {
+            rule.messageSpec = message == null ? null : message.toSpec();
             return this;
         }
 
@@ -207,6 +229,7 @@ public final class ClaimRestrictionManager {
                 lock.explosionStagesLogic = explosionStagesLogic;
                 lock.explosionStages.addAll(explosionStages);
                 lock.message = rule.message;
+                lock.messageSpec = rule.messageSpec;
                 StageClaimHandler.putScriptLockRule(id, lock);
                 return;
             }

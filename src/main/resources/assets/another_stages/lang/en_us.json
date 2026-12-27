@@ -36,6 +36,7 @@
   "message.another_stages.block_locked": "This block is locked by a stage",
   "message.another_stages.block_unknown": "Unknown Block",
   "message.another_stages.item_pickup_blocked": "You cannot pick up this item yet",
+  "message.another_stages.spell_locked": "This spell is locked by a stage",
   "item.another_stages.stage_locked_hardcore": "Unfamiliar Item",
   "config.another_stages.option.mixins.gui_slots": "GUI slot gating",
   "config.another_stages.option.mixins.claim_interact": "Claim interact gating",

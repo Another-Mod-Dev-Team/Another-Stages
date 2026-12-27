@@ -15,6 +15,12 @@ public final class StageClaimLockRule {
     public String explosionStagesLogic = "AND";
     public final List<StageCondition> explosionStages = new ArrayList<>();
     public String message = StageClaimRule.DEFAULT_MESSAGE;
+    /**
+     * Advanced message (Library {@link net.unfamily.iskalib.text.MessageSpec}): color / channel
+     * (chat, action_bar, title) / target selector. Wins over the plain string.
+     * Since AS 1.1.0.0.0 (Library 1.16.0.0.0+); legacy string form unchanged.
+     */
+    public net.unfamily.iskalib.text.MessageSpec messageSpec;
     /** Map overlay visibility for claims that use this rule. Default true. */
     public boolean visible = true;
     /** True when {@link #visible} was set explicitly and should win on merge. */
@@ -32,6 +38,9 @@ public final class StageClaimLockRule {
             explosionStagesLogic = other.explosionStagesLogic;
         }
         explosionStages.addAll(other.explosionStages);
+        if (other.messageSpec != null) {
+            messageSpec = other.messageSpec;
+        }
         if (other.message != null) {
             message = other.message;
         }
@@ -52,6 +61,7 @@ public final class StageClaimLockRule {
         out.explosionStagesLogic = src.explosionStagesLogic;
         out.explosionStages.addAll(src.explosionStages);
         out.message = src.message;
+        out.messageSpec = src.messageSpec;
         out.visible = src.visible;
         out.visibleSet = src.visibleSet;
         return out;

@@ -190,6 +190,26 @@ public final class AsConfig {
             .gameRestart()
             .define("neovitae", true);
 
+    public static final ModConfigSpec.BooleanValue MIXIN_COOKINGFORBLOCKHEADS = BUILDER
+            .comment("Gate Cooking for Blockheads Cooking Table / Oven / Toaster recipes.")
+            .gameRestart()
+            .define("cookingforblockheads", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_EXDEORUM = BUILDER
+            .comment("Gate Ex Deorum Sieve / Hammer / Crucible / Barrel recipes.")
+            .gameRestart()
+            .define("exdeorum", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_OCCULTISM = BUILDER
+            .comment("Gate Occultism rituals, Spirit Fire, Crusher / Crystallizer / Smelter spirits, and Miner.")
+            .gameRestart()
+            .define("occultism", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_ARS_MAGICA_LEGACY = BUILDER
+            .comment("Gate Ars Magica: Legacy Crafting Altar spell crafts, rituals, and spell transformations.")
+            .gameRestart()
+            .define("arsmagicalegacy", true);
+
     public static final ModConfigSpec.BooleanValue MIXIN_CLAIM_INTERACT = BUILDER
             .comment("Gate break / place / use / explosions inside stage-locked Library claims.")
             .gameRestart()
@@ -424,6 +444,22 @@ public final class AsConfig {
 
     public static boolean mixinNeoVitae() {
         return loaded(MIXIN_NEOVITAE, true);
+    }
+
+    public static boolean mixinCookingForBlockheads() {
+        return loaded(MIXIN_COOKINGFORBLOCKHEADS, true);
+    }
+
+    public static boolean mixinExDeorum() {
+        return loaded(MIXIN_EXDEORUM, true);
+    }
+
+    public static boolean mixinOccultism() {
+        return loaded(MIXIN_OCCULTISM, true);
+    }
+
+    public static boolean mixinArsMagicaLegacy() {
+        return loaded(MIXIN_ARS_MAGICA_LEGACY, true);
     }
 
     public static boolean mixinClaimInteract() {

@@ -86,7 +86,31 @@
     "neovitae.AlchemyArrayBlockEntityMixin",
     "neovitae.SanguineCrafterBlockEntityMixin",
     "neovitae.VitaeLinkBlockEntityMixin",
-    "neovitae.MeteorRecipeHelperMixin"
+    "neovitae.MeteorRecipeHelperMixin",
+    "cookingforblockheads.KitchenMenuMixin",
+    "cookingforblockheads.OvenBlockEntityMixin",
+    "cookingforblockheads.ToasterBlockEntityMixin",
+    "exdeorum.SieveLogicMixin",
+    "exdeorum.RecipeUtilMixin",
+    "exdeorum.BarrelTickerMixin",
+    "exdeorum.CrucibleTickerMixin",
+    "exdeorum.HammerLootModifierMixin",
+    "exdeorum.MechanicalHammerBlockEntityMixin",
+    "occultism.SpiritJobAccessor",
+    "occultism.GoldenSacrificialBowlBlockEntityMixin",
+    "occultism.SpiritFireBlockMixin",
+    "occultism.DimensionalMineshaftBlockEntityMixin",
+    "occultism.CrusherJobMixin",
+    "occultism.CrystallizerJobMixin",
+    "occultism.SmelterJobMixin",
+    "arsmagicalegacy.AltarCoreBlockEntityMixin",
+    "arsmagicalegacy.RitualMixin",
+    "arsmagicalegacy.DroughtMixin",
+    "arsmagicalegacy.LearnSkillPacketMixin",
+    "arsmagicalegacy.InscriptionTableCreateSpellPacketMixin"
+  ],
+  "client": [
+    "arsmagicalegacy.SkillTreeTabRendererMixin"
   ],
   "minVersion": "0.8",
   "injectors": {

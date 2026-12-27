@@ -234,6 +234,34 @@ config="${mod_id}.ironfurnaces.mixins.json"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
+    modId="cookingforblockheads"
+    type="optional"
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="exdeorum"
+    type="optional"
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="occultism"
+    type="optional"
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="arsmagicalegacy"
+    type="optional"
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
     modId="guideme"
     type="optional"
     versionRange="[0,)"

@@ -99,6 +99,18 @@ public final class AsCompatMixinPlugin implements IMixinConfigPlugin {
         if (lower.contains("neovitae")) {
             return isLoaded("neovitae");
         }
+        if (lower.contains("cookingforblockheads")) {
+            return isLoaded("cookingforblockheads");
+        }
+        if (lower.contains("exdeorum")) {
+            return isLoaded("exdeorum");
+        }
+        if (lower.contains("occultism")) {
+            return isLoaded("occultism");
+        }
+        if (lower.contains("arsmagicalegacy")) {
+            return isLoaded("arsmagicalegacy");
+        }
         if (lower.contains("extendedae") || lower.contains("expatternprovider")) {
             return isLoaded("extendedae") || isLoaded("expatternprovider");
         }

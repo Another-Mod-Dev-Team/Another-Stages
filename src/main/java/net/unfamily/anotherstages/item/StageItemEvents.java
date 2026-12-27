@@ -111,7 +111,12 @@ public final class StageItemEvents {
         }
         Component message = StageItemHandler.resolvePickupMessage(blocking);
         if (message != null && player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.sendSystemMessage(message, true);
+            net.unfamily.iskalib.text.MessageSpec spec = StageItemHandler.resolvePickupMessageSpec(blocking);
+            if (spec != null) {
+                spec.sendTo(serverPlayer);
+            } else {
+                serverPlayer.sendSystemMessage(message, true);
+            }
         }
         event.setCanPickup(TriState.FALSE);
     }

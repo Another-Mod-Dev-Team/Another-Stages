@@ -318,6 +318,21 @@ dependencies {
     localRuntime "curse.maven:guideme-1173950:${guideme_file_id}"
     localRuntime "curse.maven:fusion-connected-textures-854949:${fusion_file_id}"
 
+    // Cooking for Blockheads + Ex Deorum recipe-lock runtime
+    compileOnly "curse.maven:cooking-for-blockheads-231484:${cookingforblockheads_file_id}"
+    localRuntime "curse.maven:cooking-for-blockheads-231484:${cookingforblockheads_file_id}"
+    compileOnly "curse.maven:balm-531761:${balm_file_id}"
+    localRuntime "curse.maven:balm-531761:${balm_file_id}"
+    compileOnly "curse.maven:ex-deorum-901420:${exdeorum_file_id}"
+    localRuntime "curse.maven:ex-deorum-901420:${exdeorum_file_id}"
+
+    // Occultism + Ars Magica: Legacy recipe-lock runtime
+    compileOnly "curse.maven:occultism-361026:${occultism_file_id}"
+    localRuntime "curse.maven:occultism-361026:${occultism_file_id}"
+    compileOnly "curse.maven:ars-magica-legacy-350734:${arsmagicalegacy_file_id}"
+    localRuntime "curse.maven:ars-magica-legacy-350734:${arsmagicalegacy_file_id}"
+    localRuntime "curse.maven:patchouli-306770:${patchouli_file_id}"
+
     // Soft runtime deps often pulled by Library integrations during local runs
     localRuntime "dev.ftb.mods:ftb-library-neoforge:26.1.2.7"
     localRuntime "dev.ftb.mods:ftb-teams-neoforge:26.1.2.4"
