@@ -1166,6 +1166,9 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
         addFormLabel(FORM_LEFT, 114, FORM_WIDTH, "screen.another_stages.stage_generator.field.claim_message");
         addFormBox(FORM_LEFT, 124, FORM_WIDTH, 12, draft.claimMessage == null ? "" : draft.claimMessage, 128,
                 v -> draft.claimMessage = v == null ? "" : v.trim());
+
+        addFormToggle(FORM_LEFT, 142, FORM_WIDTH, "screen.another_stages.stage_generator.field.claim_visible",
+                () -> draft.claimVisible, v -> draft.claimVisible = v);
     }
 
     private void buildCases() {

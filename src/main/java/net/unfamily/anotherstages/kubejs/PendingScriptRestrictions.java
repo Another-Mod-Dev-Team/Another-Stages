@@ -33,5 +33,6 @@ public final class PendingScriptRestrictions {
             r.run();
         }
         PENDING.clear();
+        net.unfamily.anotherstages.claim.StageClaimBootstrap.syncMaps();
     }
 }

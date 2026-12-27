@@ -275,6 +275,9 @@ public final class StageGenFileReader {
         if (o.has("message") && category == RestrictionDraft.Category.CLAIM) {
             d.claimMessage = o.get("message").getAsString();
         }
+        if (o.has("visible") && category == RestrictionDraft.Category.CLAIM) {
+            d.claimVisible = o.get("visible").getAsBoolean();
+        }
         return d;
     }
 

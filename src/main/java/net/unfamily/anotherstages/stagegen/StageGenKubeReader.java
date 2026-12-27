@@ -342,6 +342,10 @@ public final class StageGenKubeReader {
         if (claimMsg.find() && category == RestrictionDraft.Category.CLAIM) {
             d.claimMessage = unescape(claimMsg.group(1));
         }
+        Matcher claimVisible = Pattern.compile("\\.visible\\s*\\(\\s*(true|false)\\s*\\)").matcher(body);
+        if (claimVisible.find() && category == RestrictionDraft.Category.CLAIM) {
+            d.claimVisible = Boolean.parseBoolean(claimVisible.group(1));
+        }
 
         Matcher tip = Pattern.compile("\\.tooltip\\s*\\(\\s*Text\\.of\\s*\\(\\s*'((?:\\\\'|[^'])*)'\\s*\\)\\s*\\)").matcher(body);
         while (tip.find()) {

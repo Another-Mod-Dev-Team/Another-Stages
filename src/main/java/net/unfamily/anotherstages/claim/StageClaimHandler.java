@@ -294,6 +294,9 @@ public final class StageClaimHandler {
         if (obj.has("message")) {
             bind.message = obj.get("message").getAsString();
         }
+        if (obj.has("visible")) {
+            bind.visible = obj.get("visible").getAsBoolean();
+        }
         return bind;
     }
 
@@ -308,6 +311,10 @@ public final class StageClaimHandler {
         parseConditions(obj, "explosion_stages", lock.explosionStages, true);
         if (obj.has("message")) {
             lock.message = obj.get("message").getAsString();
+        }
+        if (obj.has("visible")) {
+            lock.visible = obj.get("visible").getAsBoolean();
+            lock.visibleSet = true;
         }
         return lock;
     }
@@ -357,6 +364,10 @@ public final class StageClaimHandler {
             lock.explosionStagesLogic = bind.explosionStagesLogic;
             lock.explosionStages.addAll(bind.explosionStages);
             lock.message = bind.message;
+            if (bind.visible != null) {
+                lock.visible = bind.visible;
+                lock.visibleSet = true;
+            }
         }
         mergeLockRule(store, lock);
     }
@@ -444,7 +455,53 @@ public final class StageClaimHandler {
         fallback.explosionStagesLogic = bind.explosionStagesLogic;
         fallback.explosionStages.addAll(bind.explosionStages);
         fallback.message = bind.message;
+        if (bind.visible != null) {
+            fallback.visible = bind.visible;
+            fallback.visibleSet = true;
+        }
         return fallback;
+    }
+
+    /**
+     * A claim bound to a stage rule is hidden from maps when the winning bind/rule sets
+     * {@code visible: false}. Unbound Library claims stay visible. Command bind wins over JSON/Kube.
+     * Several JSON/Kube binds: any bind that resolves to hidden hides the claim.
+     */
+    public static boolean isClaimMapHidden(String claimId) {
+        if (claimId == null || claimId.isBlank()) {
+            return false;
+        }
+        MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server != null) {
+            AdminClaim claim = AdminClaimSavedData.get(server).get(claimId);
+            if (claim != null) {
+                String commandRule = claim.stageRule();
+                if (commandRule != null && !commandRule.isBlank()) {
+                    StageClaimLockRule lock = getLockRule(commandRule);
+                    return lock != null && !lock.visible;
+                }
+            }
+        }
+        boolean hidden = false;
+        boolean any = false;
+        for (StageClaimRule bind : allBinds()) {
+            if (bind.claimId == null || !bind.claimId.equals(claimId)) {
+                continue;
+            }
+            any = true;
+            if (bindHidesFromMaps(bind)) {
+                hidden = true;
+            }
+        }
+        return any && hidden;
+    }
+
+    private static boolean bindHidesFromMaps(StageClaimRule bind) {
+        if (bind.visible != null) {
+            return !bind.visible;
+        }
+        StageClaimLockRule lock = resolveBindLock(bind);
+        return lock != null && lock != MISSING && !lock.visible;
     }
 
     private static boolean interactLocked(StageClaimLockRule lock, @Nullable Player player, @Nullable Level level) {

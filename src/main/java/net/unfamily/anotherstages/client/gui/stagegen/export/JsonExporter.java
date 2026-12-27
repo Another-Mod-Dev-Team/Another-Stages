@@ -137,6 +137,9 @@ public final class JsonExporter {
         if (d.claimMessage != null && !d.claimMessage.isBlank()) {
             o.addProperty("message", d.claimMessage);
         }
+        if (!d.claimVisible) {
+            o.addProperty("visible", false);
+        }
         return o;
     }
 

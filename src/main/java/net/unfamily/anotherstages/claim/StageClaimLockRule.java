@@ -15,6 +15,10 @@ public final class StageClaimLockRule {
     public String explosionStagesLogic = "AND";
     public final List<StageCondition> explosionStages = new ArrayList<>();
     public String message = StageClaimRule.DEFAULT_MESSAGE;
+    /** Map overlay visibility for claims that use this rule. Default true. */
+    public boolean visible = true;
+    /** True when {@link #visible} was set explicitly and should win on merge. */
+    public boolean visibleSet = false;
 
     public void mergeFrom(StageClaimLockRule other) {
         if (other == null) {
@@ -31,6 +35,10 @@ public final class StageClaimLockRule {
         if (other.message != null) {
             message = other.message;
         }
+        if (other.visibleSet) {
+            visible = other.visible;
+            visibleSet = true;
+        }
     }
 
     public static StageClaimLockRule copyOf(StageClaimLockRule src) {
@@ -44,6 +52,8 @@ public final class StageClaimLockRule {
         out.explosionStagesLogic = src.explosionStagesLogic;
         out.explosionStages.addAll(src.explosionStages);
         out.message = src.message;
+        out.visible = src.visible;
+        out.visibleSet = src.visibleSet;
         return out;
     }
 }

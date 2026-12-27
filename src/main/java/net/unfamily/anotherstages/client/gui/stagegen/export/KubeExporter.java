@@ -280,6 +280,9 @@ public final class KubeExporter {
         if (d.claimMessage != null && !d.claimMessage.isBlank()) {
             sb.append("    .message(").append(ExportUtil.jsString(d.claimMessage)).append(")\n");
         }
+        if (!d.claimVisible) {
+            sb.append("    .visible(false)\n");
+        }
         return sb.toString();
     }
 

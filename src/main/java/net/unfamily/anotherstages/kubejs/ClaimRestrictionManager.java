@@ -83,6 +83,12 @@ public final class ClaimRestrictionManager {
             return this;
         }
 
+        public ClaimLockRuleBuilder visible(boolean visible) {
+            lock.visible = visible;
+            lock.visibleSet = true;
+            return this;
+        }
+
         private void commit() {
             if (id.isBlank()) {
                 return;
@@ -161,6 +167,11 @@ public final class ClaimRestrictionManager {
 
         public ClaimRestrictBuilder message(String message) {
             rule.message = message == null ? "" : message;
+            return this;
+        }
+
+        public ClaimRestrictBuilder visible(boolean visible) {
+            rule.visible = visible;
             return this;
         }
 
