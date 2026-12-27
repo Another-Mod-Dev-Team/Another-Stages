@@ -143,7 +143,7 @@ public final class RestrictionDraft {
     public boolean guiMessageDefault = true;
     public String guiMessage = "";
 
-    // Claims (Library admin claim id + optional named lock rule)
+    // Claims (required named lock rule id + optional Library admin claim id)
     public String claimId = "";
     public String claimRule = "";
     public String claimMessage = "";
@@ -186,6 +186,27 @@ public final class RestrictionDraft {
         if (id == null || id.isBlank()) {
             id = "stagegen/" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         }
+    }
+
+    /**
+     * Rule-only claim drafts use the lock rule id as JSON {@code id}.
+     * Bind drafts keep a silent merge id that must not equal the rule id.
+     */
+    public void prepareClaimIds() {
+        if (category != Category.CLAIM) {
+            ensureId();
+            return;
+        }
+        boolean bind = claimId != null && !claimId.isBlank();
+        String rule = claimRule == null ? "" : claimRule.trim();
+        if (!bind && !rule.isEmpty()) {
+            id = rule;
+            return;
+        }
+        if (bind && !rule.isEmpty() && rule.equals(id)) {
+            id = "";
+        }
+        ensureId();
     }
 
     public void addMatcherFromItemId(String itemId) {

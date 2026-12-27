@@ -614,6 +614,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             if (first.isBlank() || "(empty)".equals(first)) {
                 return;
             }
+            draft.prepareClaimIds();
         } else if (draft.kubeEntryIndex < 0) {
             // Claim next Entry index before send so a second save replaces instead of appending.
             int max = -1;
@@ -757,6 +758,12 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
         if (!d.menuTypes.isEmpty() && d.menuTypes.get(0) != null && !d.menuTypes.get(0).isBlank()) {
             return d.menuTypes.get(0);
         }
+        if (d.claimRule != null && !d.claimRule.isBlank()) {
+            if (d.claimId != null && !d.claimId.isBlank()) {
+                return d.claimRule + " → " + d.claimId;
+            }
+            return d.claimRule;
+        }
         if (d.claimId != null && !d.claimId.isBlank()) {
             return d.claimId;
         }
@@ -830,6 +837,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             return;
         }
         int deletedKubeIndex = d.kubeEntryIndex;
+        d.prepareClaimIds();
         PacketDistributor.sendToServer(
                 new DeleteStageGeneratorPayload(d.category.name(), d.id == null ? "" : d.id, deletedKubeIndex));
         RestrictionDraft.Category cat = d.category;
@@ -1146,13 +1154,13 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
                 Component.translatable("screen.another_stages.stage_generator.table.open.stages", draft.stages.size()),
                 () -> openSub(SubView.STAGES));
 
-        addFormLabel(FORM_LEFT, 58, FORM_WIDTH, "screen.another_stages.stage_generator.field.claim_id");
-        addFormBox(FORM_LEFT, 68, FORM_WIDTH, 12, draft.claimId == null ? "" : draft.claimId, 64,
-                v -> draft.claimId = v == null ? "" : v.trim());
-
-        addFormLabel(FORM_LEFT, 86, FORM_WIDTH, "screen.another_stages.stage_generator.field.claim_rule");
-        addFormBox(FORM_LEFT, 96, FORM_WIDTH, 12, draft.claimRule == null ? "" : draft.claimRule, 96,
+        addFormLabel(FORM_LEFT, 58, FORM_WIDTH, "screen.another_stages.stage_generator.field.claim_rule");
+        addFormBox(FORM_LEFT, 68, FORM_WIDTH, 12, draft.claimRule == null ? "" : draft.claimRule, 96,
                 v -> draft.claimRule = v == null ? "" : v.trim());
+
+        addFormLabel(FORM_LEFT, 86, FORM_WIDTH, "screen.another_stages.stage_generator.field.claim_id");
+        addFormBox(FORM_LEFT, 96, FORM_WIDTH, 12, draft.claimId == null ? "" : draft.claimId, 64,
+                v -> draft.claimId = v == null ? "" : v.trim());
 
         addFormLabel(FORM_LEFT, 114, FORM_WIDTH, "screen.another_stages.stage_generator.field.claim_message");
         addFormBox(FORM_LEFT, 124, FORM_WIDTH, 12, draft.claimMessage == null ? "" : draft.claimMessage, 128,

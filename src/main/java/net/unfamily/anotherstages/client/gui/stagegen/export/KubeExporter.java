@@ -53,12 +53,16 @@ public final class KubeExporter {
     }
 
     /**
-     * One entry body (indented), starting at {@code event.<mgr>.restrict()} — no wrapper, no {@code .id()}.
+     * One entry body (indented). Most categories start at {@code event.<mgr>.restrict()}.
+     * A claim draft with no Library claim id exports {@code event.claims.rule(id)} instead.
      */
     public static String exportEntryBody(RestrictionDraft d) {
+        if (d.category == RestrictionDraft.Category.CLAIM) {
+            return exportClaimBody(d);
+        }
         StringBuilder sb = new StringBuilder();
         sb.append("  event.").append(manager(d.category)).append(".restrict()\n");
-        if (d.priority != 0 && d.category != RestrictionDraft.Category.CLAIM) {
+        if (d.priority != 0) {
             sb.append("    .priority(").append(d.priority).append(")\n");
         }
         sb.append("    .").append(logicMethod(d.stagesLogic)).append("()\n");
@@ -74,7 +78,8 @@ public final class KubeExporter {
             case RECIPE -> appendRecipe(sb, d);
             case BLOCK -> appendBlock(sb, d);
             case GUI -> appendGui(sb, d);
-            case CLAIM -> appendClaim(sb, d);
+            case CLAIM -> {
+            }
         }
         return sb.toString();
     }
@@ -253,14 +258,29 @@ public final class KubeExporter {
         }
     }
 
-    private static void appendClaim(StringBuilder sb, RestrictionDraft d) {
-        sb.append("    .claim(").append(ExportUtil.jsString(d.claimId == null ? "" : d.claimId)).append(")\n");
-        if (d.claimRule != null && !d.claimRule.isBlank()) {
-            sb.append("    .rule(").append(ExportUtil.jsString(d.claimRule)).append(")\n");
+    private static String exportClaimBody(RestrictionDraft d) {
+        StringBuilder sb = new StringBuilder();
+        String ruleId = d.claimRule == null ? "" : d.claimRule;
+        boolean bind = d.claimId != null && !d.claimId.isBlank();
+        if (bind) {
+            sb.append("  event.claims.restrict()\n");
+            sb.append("    .claim(").append(ExportUtil.jsString(d.claimId)).append(")\n");
+            sb.append("    .rule(").append(ExportUtil.jsString(ruleId)).append(")\n");
+        } else {
+            sb.append("  event.claims.rule(").append(ExportUtil.jsString(ruleId)).append(")\n");
+            sb.append("    .").append(logicMethod(d.stagesLogic)).append("()\n");
+            sb.append("    .stages([\n");
+            for (RestrictionDraft.StageRow row : d.stages) {
+                sb.append("      { stage_type: ").append(ExportUtil.jsString(row.type))
+                        .append(", stage: ").append(ExportUtil.jsString(row.id))
+                        .append(", is: ").append(row.is).append(" },\n");
+            }
+            sb.append("    ])\n");
         }
         if (d.claimMessage != null && !d.claimMessage.isBlank()) {
             sb.append("    .message(").append(ExportUtil.jsString(d.claimMessage)).append(")\n");
         }
+        return sb.toString();
     }
 
     private static String consequenceMethod(String c) {

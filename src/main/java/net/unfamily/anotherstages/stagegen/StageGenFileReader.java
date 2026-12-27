@@ -266,6 +266,12 @@ public final class StageGenFileReader {
         if (o.has("rule")) {
             d.claimRule = o.get("rule").getAsString();
         }
+        if (category == RestrictionDraft.Category.CLAIM
+                && (d.claimId == null || d.claimId.isBlank())
+                && (d.claimRule == null || d.claimRule.isBlank())
+                && d.id != null && !d.id.isBlank()) {
+            d.claimRule = d.id;
+        }
         if (o.has("message") && category == RestrictionDraft.Category.CLAIM) {
             d.claimMessage = o.get("message").getAsString();
         }

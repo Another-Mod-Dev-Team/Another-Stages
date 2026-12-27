@@ -87,12 +87,12 @@ public final class StageGenCompletion {
     }
 
     private static Status evaluateClaim(RestrictionDraft d) {
-        if (d.claimId == null || d.claimId.isBlank()) {
-            return Status.fail("screen.another_stages.stage_generator.complete.need_claim");
+        if (d.claimRule == null || d.claimRule.isBlank()) {
+            return Status.fail("screen.another_stages.stage_generator.complete.need_rule");
         }
-        boolean namedRule = d.claimRule != null && !d.claimRule.isBlank();
-        if (!namedRule && !hasNamedStage(d)) {
-            return Status.fail("screen.another_stages.stage_generator.complete.need_stage_or_rule");
+        boolean bind = d.claimId != null && !d.claimId.isBlank();
+        if (!bind && !hasNamedStage(d)) {
+            return Status.fail("screen.another_stages.stage_generator.complete.need_stage");
         }
         return Status.ok();
     }
