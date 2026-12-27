@@ -72,6 +72,7 @@ public final class StageGenTablePanel {
             case EXCLUDE_RECIPES -> draft.excludeRecipes.size();
             case MENUS -> draft.menus.size();
             case MENU_TYPES -> draft.menuTypes.size();
+            case DIMENSIONS -> draft.dimensions.size();
         };
     }
 
@@ -209,6 +210,7 @@ public final class StageGenTablePanel {
             case EXCLUDE_RECIPES -> draft.excludeRecipes.add("");
             case MENUS -> draft.menus.add("");
             case MENU_TYPES -> draft.menuTypes.add("");
+            case DIMENSIONS -> draft.dimensions.add("");
         }
     }
 
@@ -229,6 +231,7 @@ public final class StageGenTablePanel {
             case EXCLUDE_RECIPES -> draft.excludeRecipes.remove(row);
             case MENUS -> draft.menus.remove(row);
             case MENU_TYPES -> draft.menuTypes.remove(row);
+            case DIMENSIONS -> draft.dimensions.remove(row);
         }
         selectedRow = Math.max(0, Math.min(selectedRow, rowCount() - 1));
     }
@@ -283,6 +286,7 @@ public final class StageGenTablePanel {
             case EXCLUDE_RECIPES -> getList(draft.excludeRecipes, row);
             case MENUS -> getList(draft.menus, row);
             case MENU_TYPES -> getList(draft.menuTypes, row);
+            case DIMENSIONS -> getList(draft.dimensions, row);
             case BLOCKED_SLOTS -> row >= 0 && row < draft.blockedSlots.size()
                     ? String.valueOf(draft.blockedSlots.get(row))
                     : "0";
@@ -311,6 +315,7 @@ public final class StageGenTablePanel {
             case EXCLUDE_RECIPES -> setList(draft.excludeRecipes, row, v);
             case MENUS -> setList(draft.menus, row, v);
             case MENU_TYPES -> setList(draft.menuTypes, row, v);
+            case DIMENSIONS -> setList(draft.dimensions, row, v);
             case BLOCKED_SLOTS -> {
                 if (row >= 0 && row < draft.blockedSlots.size()) {
                     try {

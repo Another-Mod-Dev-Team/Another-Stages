@@ -185,6 +185,11 @@ public final class AsConfig {
             .gameRestart()
             .define("claim_interact", true);
 
+    public static final ModConfigSpec.BooleanValue MIXIN_DIMENSION_TRAVEL = BUILDER
+            .comment("Gate stage-locked dimension travel, portal cancel, and eject.")
+            .gameRestart()
+            .define("dimension_travel", true);
+
     static {
         BUILDER.pop();
         BUILDER.comment("Stage Curios items (require the Curios mod).").push("items");
@@ -397,6 +402,10 @@ public final class AsConfig {
 
     public static boolean mixinClaimInteract() {
         return loaded(MIXIN_CLAIM_INTERACT, true);
+    }
+
+    public static boolean mixinDimensionTravel() {
+        return loaded(MIXIN_DIMENSION_TRAVEL, true);
     }
 
     public static boolean itemBundleEnabled() {

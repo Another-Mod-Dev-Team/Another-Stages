@@ -19,7 +19,8 @@ public final class RestrictionDraft {
         RECIPE,
         BLOCK,
         GUI,
-        CLAIM
+        CLAIM,
+        DIMENSION
     }
 
     public enum TableKind {
@@ -34,7 +35,8 @@ public final class RestrictionDraft {
         INPUTS,
         EXCLUDE_RECIPES,
         MENUS,
-        MENU_TYPES
+        MENU_TYPES,
+        DIMENSIONS
     }
 
     public static final class StageRow {
@@ -150,6 +152,13 @@ public final class RestrictionDraft {
     /** Map overlay visibility. Default true. */
     public boolean claimVisible = true;
 
+    // Dimensions
+    public final List<String> dimensions = new ArrayList<>();
+    public boolean dimMessageDefault = true;
+    public String dimMessage = "";
+    /** Optional return dimension id. Blank = omit from export. */
+    public String dimFallback = "";
+
     public RestrictionDraft() {
         stages.add(new StageRow("player", "", false));
         ensureId();
@@ -183,6 +192,7 @@ public final class RestrictionDraft {
                 d.claimMessage = "";
                 d.claimVisible = true;
             }
+            case DIMENSION -> d.dimMessageDefault = true;
         }
         return d;
     }
@@ -234,7 +244,7 @@ public final class RestrictionDraft {
                     blockedItems.add(itemId);
                 }
             }
-            case CLAIM -> {
+            case CLAIM, DIMENSION -> {
             }
         }
     }
@@ -346,6 +356,10 @@ public final class RestrictionDraft {
         root.addProperty("claimRule", claimRule == null ? "" : claimRule);
         root.addProperty("claimMessage", claimMessage == null ? "" : claimMessage);
         root.addProperty("claimVisible", claimVisible);
+        root.add("dimensions", stringArray(dimensions));
+        root.addProperty("dimMessageDefault", dimMessageDefault);
+        root.addProperty("dimMessage", dimMessage == null ? "" : dimMessage);
+        root.addProperty("dimFallback", dimFallback == null ? "" : dimFallback);
         JsonArray ringEquipArr = new JsonArray();
         for (RuntimeStageRow row : ringEquip) {
             JsonObject o = new JsonObject();
@@ -441,6 +455,10 @@ public final class RestrictionDraft {
         d.claimRule = str(root, "claimRule", "");
         d.claimMessage = str(root, "claimMessage", "");
         d.claimVisible = bool(root, "claimVisible", true);
+        readStrings(root, "dimensions", d.dimensions);
+        d.dimMessageDefault = bool(root, "dimMessageDefault", true);
+        d.dimMessage = str(root, "dimMessage", "");
+        d.dimFallback = str(root, "dimFallback", "");
         if (root.has("ringEquip") && root.get("ringEquip").isJsonArray()) {
             for (JsonElement el : root.getAsJsonArray("ringEquip")) {
                 if (el.isJsonObject()) {

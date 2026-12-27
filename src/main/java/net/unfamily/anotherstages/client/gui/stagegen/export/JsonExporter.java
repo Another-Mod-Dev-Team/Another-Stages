@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.unfamily.anotherstages.block.StageBlockRule;
 import net.unfamily.anotherstages.client.gui.stagegen.RestrictionDraft;
+import net.unfamily.anotherstages.dimension.StageDimensionRule;
 import net.unfamily.anotherstages.gui.StageGuiRule;
 import net.unfamily.anotherstages.item.StageItemHandler;
 import net.unfamily.anotherstages.stagegen.StageGenPaths;
@@ -32,6 +33,7 @@ public final class JsonExporter {
             case BLOCK -> block(d);
             case GUI -> gui(d);
             case CLAIM -> claim(d);
+            case DIMENSION -> dimension(d);
         };
     }
 
@@ -139,6 +141,20 @@ public final class JsonExporter {
         }
         if (!d.claimVisible) {
             o.addProperty("visible", false);
+        }
+        return o;
+    }
+
+    private static JsonObject dimension(RestrictionDraft d) {
+        JsonObject o = base(d);
+        putStrings(o, "dimensions", d.dimensions);
+        if (d.dimMessageDefault) {
+            o.addProperty("message", StageDimensionRule.DEFAULT_MESSAGE);
+        } else {
+            o.addProperty("message", d.dimMessage == null ? "" : d.dimMessage);
+        }
+        if (d.dimFallback != null && !d.dimFallback.isBlank()) {
+            o.addProperty("fallback", d.dimFallback.trim());
         }
         return o;
     }

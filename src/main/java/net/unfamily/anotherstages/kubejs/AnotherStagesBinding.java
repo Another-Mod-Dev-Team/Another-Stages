@@ -30,6 +30,9 @@ public final class AnotherStagesBinding {
     /** Prefer {@code AnotherStagesEvents.restrictions(e => e.claims…)}. Kept for retrocompat. */
     @Deprecated
     public final ClaimRestrictionManager claims = new ClaimRestrictionManager();
+    /** Prefer {@code AnotherStagesEvents.restrictions(e => e.dimensions…)}. Kept for retrocompat. */
+    @Deprecated
+    public final DimensionRestrictionManager dimensions = new DimensionRestrictionManager();
 
     private AnotherStagesBinding() {}
 
@@ -121,5 +124,34 @@ public final class AnotherStagesBinding {
 
     public void registerStages(@Nullable String stageType, @Nullable Collection<String> stages) {
         StageBindings.registerStages(stageType, stages);
+    }
+
+    /**
+     * Return the player using remembered RAM origin, then the rule fallback, then overworld.
+     * Does not fire {@code dimensionDenied}.
+     */
+    public boolean returnFromDimension(@Nullable Player player) {
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)) {
+            return false;
+        }
+        return net.unfamily.anotherstages.dimension.StageDimensionEvents.returnFromDimension(serverPlayer);
+    }
+
+    /**
+     * Return the player to an explicit origin pose when that dimension is usable;
+     * otherwise the rule fallback, then overworld.
+     */
+    public boolean returnFromDimension(
+            @Nullable Player player,
+            @Nullable String from,
+            double x,
+            double y,
+            double z
+    ) {
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)) {
+            return false;
+        }
+        return net.unfamily.anotherstages.dimension.StageDimensionEvents.returnFromDimension(
+                serverPlayer, from, x, y, z);
     }
 }

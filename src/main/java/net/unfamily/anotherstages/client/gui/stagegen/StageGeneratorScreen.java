@@ -59,6 +59,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
         EXCLUDE_RECIPES,
         MENUS,
         MENU_TYPES,
+        DIMENSIONS,
         STRING_ENTRY,
         KNOWN_STAGES,
         KNOWN_STAGE_ENTRY,
@@ -74,7 +75,8 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             new AreaButton("screen.another_stages.stage_generator.cat.recipes", RestrictionDraft.Category.RECIPE),
             new AreaButton("screen.another_stages.stage_generator.cat.blocks", RestrictionDraft.Category.BLOCK),
             new AreaButton("screen.another_stages.stage_generator.cat.guis", RestrictionDraft.Category.GUI),
-            new AreaButton("screen.another_stages.stage_generator.cat.claims", RestrictionDraft.Category.CLAIM)
+            new AreaButton("screen.another_stages.stage_generator.cat.claims", RestrictionDraft.Category.CLAIM),
+            new AreaButton("screen.another_stages.stage_generator.cat.dimensions", RestrictionDraft.Category.DIMENSION)
     );
 
     private static final int FORM_LEFT = StageGeneratorMenu.LIST_X + 4;
@@ -194,7 +196,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             case STRING_ENTRY -> buildStringEntry();
             case MATCHERS, EXCLUDE, BLOCKED_ITEMS, INPUTS -> buildMatcherList();
             case STAGES -> buildStageList();
-            case TOOLTIPS, BLOCKED_SLOTS, RECIPES, RECIPE_TYPES, EXCLUDE_RECIPES, MENUS, MENU_TYPES ->
+            case TOOLTIPS, BLOCKED_SLOTS, RECIPES, RECIPE_TYPES, EXCLUDE_RECIPES, MENUS, MENU_TYPES, DIMENSIONS ->
                     buildStringList();
             case KNOWN_STAGES -> buildKnownStagesList();
             case KNOWN_STAGE_ENTRY -> buildKnownStageEntry();
@@ -557,7 +559,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
                 rebuild();
             }
             case CASES, STAGES, MATCHERS, EXCLUDE, BLOCKED_ITEMS, INPUTS,
-                    TOOLTIPS, BLOCKED_SLOTS, RECIPES, RECIPE_TYPES, EXCLUDE_RECIPES, MENUS, MENU_TYPES -> {
+                    TOOLTIPS, BLOCKED_SLOTS, RECIPES, RECIPE_TYPES, EXCLUDE_RECIPES, MENUS, MENU_TYPES, DIMENSIONS -> {
                 subView = SubView.ENTRY_EDIT;
                 savedScroll = 0;
                 rebuild();
@@ -758,6 +760,9 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
         if (!d.menuTypes.isEmpty() && d.menuTypes.get(0) != null && !d.menuTypes.get(0).isBlank()) {
             return d.menuTypes.get(0);
         }
+        if (!d.dimensions.isEmpty() && d.dimensions.get(0) != null && !d.dimensions.get(0).isBlank()) {
+            return d.dimensions.get(0);
+        }
         if (d.claimRule != null && !d.claimRule.isBlank()) {
             if (d.claimId != null && !d.claimId.isBlank()) {
                 return d.claimRule + " → " + d.claimId;
@@ -784,6 +789,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             case BLOCK -> "screen.another_stages.stage_generator.browse.blocks";
             case GUI -> "screen.another_stages.stage_generator.browse.guis";
             case CLAIM -> "screen.another_stages.stage_generator.browse.claims";
+            case DIMENSION -> "screen.another_stages.stage_generator.browse.dimensions";
         };
         list.addLabel(titleKey);
 
@@ -868,6 +874,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             case BLOCK -> "screen.another_stages.stage_generator.editor.blocks";
             case GUI -> "screen.another_stages.stage_generator.editor.guis";
             case CLAIM -> "screen.another_stages.stage_generator.editor.claims";
+            case DIMENSION -> "screen.another_stages.stage_generator.editor.dimensions";
         };
         addFormLabel(FORM_LEFT, 8, FORM_WIDTH, titleKey);
 
@@ -885,6 +892,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             case BLOCK -> buildBlockEntryFields(draft);
             case GUI -> buildGuiEntryFields(draft);
             case CLAIM -> buildClaimEntryFields(draft);
+            case DIMENSION -> buildDimensionEntryFields(draft);
         }
 
         if (!st.ready()) {
@@ -1168,6 +1176,27 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
 
         addFormToggle(FORM_LEFT, 142, FORM_WIDTH, "screen.another_stages.stage_generator.field.claim_visible",
                 () -> draft.claimVisible, v -> draft.claimVisible = v);
+    }
+
+    private void buildDimensionEntryFields(RestrictionDraft draft) {
+        int navY = 38;
+        int navH = 14;
+        addFormButton(formColX(0, 2), navY, formColW(0, 2), navH,
+                Component.translatable("screen.another_stages.stage_generator.table.open.stages", draft.stages.size()),
+                () -> openSub(SubView.STAGES));
+        addFormButton(formColX(1, 2), navY, formColW(1, 2), navH,
+                Component.translatable("screen.another_stages.stage_generator.table.open.dimensions", draft.dimensions.size()),
+                () -> openSub(SubView.DIMENSIONS));
+        addFormLabel(FORM_LEFT, 56, FORM_WIDTH, "screen.another_stages.stage_generator.field.dim_fallback");
+        addFormBox(FORM_LEFT, 68, FORM_WIDTH, 12, draft.dimFallback == null ? "" : draft.dimFallback, 64,
+                v -> draft.dimFallback = v == null ? "" : v.trim());
+        addFormToggle(FORM_LEFT, 86, FORM_WIDTH, "screen.another_stages.stage_generator.field.dim_msg_default",
+                () -> draft.dimMessageDefault, v -> draft.dimMessageDefault = v);
+        if (!draft.dimMessageDefault) {
+            addFormLabel(FORM_LEFT, 108, FORM_WIDTH, "screen.another_stages.stage_generator.field.dim_message");
+            addFormBox(FORM_LEFT, 120, FORM_WIDTH, 12, draft.dimMessage == null ? "" : draft.dimMessage, 128,
+                    v -> draft.dimMessage = v == null ? "" : v.trim());
+        }
     }
 
     private void buildCases() {
@@ -1509,7 +1538,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
         }
         if (view == SubView.TOOLTIPS || view == SubView.BLOCKED_SLOTS || view == SubView.RECIPES
                 || view == SubView.RECIPE_TYPES || view == SubView.EXCLUDE_RECIPES
-                || view == SubView.MENUS || view == SubView.MENU_TYPES) {
+                || view == SubView.MENUS || view == SubView.MENU_TYPES || view == SubView.DIMENSIONS) {
             stringListParent = view;
         }
         subView = view;
@@ -1648,6 +1677,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             case EXCLUDE_RECIPES -> "screen.another_stages.stage_generator.table.title.exclude_recipes";
             case MENUS -> "screen.another_stages.stage_generator.table.title.menus";
             case MENU_TYPES -> "screen.another_stages.stage_generator.table.title.menu_types";
+            case DIMENSIONS -> "screen.another_stages.stage_generator.table.title.dimensions";
             default -> "screen.another_stages.stage_generator.string.entry_title";
         };
     }
@@ -1661,6 +1691,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             case EXCLUDE_RECIPES -> draft.excludeRecipes.size();
             case MENUS -> draft.menus.size();
             case MENU_TYPES -> draft.menuTypes.size();
+            case DIMENSIONS -> draft.dimensions.size();
             default -> 0;
         };
     }
@@ -1674,6 +1705,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             case EXCLUDE_RECIPES -> draft.excludeRecipes.get(index);
             case MENUS -> draft.menus.get(index);
             case MENU_TYPES -> draft.menuTypes.get(index);
+            case DIMENSIONS -> draft.dimensions.get(index);
             default -> "";
         };
     }
@@ -1693,6 +1725,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             case EXCLUDE_RECIPES -> draft.excludeRecipes.set(index, value);
             case MENUS -> draft.menus.set(index, value);
             case MENU_TYPES -> draft.menuTypes.set(index, value);
+            case DIMENSIONS -> draft.dimensions.set(index, value);
             default -> {
             }
         }
@@ -1707,6 +1740,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             case EXCLUDE_RECIPES -> draft.excludeRecipes.add("");
             case MENUS -> draft.menus.add("");
             case MENU_TYPES -> draft.menuTypes.add("");
+            case DIMENSIONS -> draft.dimensions.add("");
             default -> {
             }
         }
@@ -1721,6 +1755,7 @@ public class StageGeneratorScreen extends AbstractContainerScreen<StageGenerator
             case EXCLUDE_RECIPES -> draft.excludeRecipes.remove(index);
             case MENUS -> draft.menus.remove(index);
             case MENU_TYPES -> draft.menuTypes.remove(index);
+            case DIMENSIONS -> draft.dimensions.remove(index);
             default -> {
             }
         }

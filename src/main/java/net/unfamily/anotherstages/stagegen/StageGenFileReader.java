@@ -137,6 +137,7 @@ public final class StageGenFileReader {
         d.menuTypes.clear();
         d.blockedSlots.clear();
         d.blockedItems.clear();
+        d.dimensions.clear();
 
         if (o.has("id")) {
             d.id = o.get("id").getAsString();
@@ -175,6 +176,7 @@ public final class StageGenFileReader {
         readStringList(o, "exclude_recipes", d.excludeRecipes);
         readStringList(o, "menus", d.menus);
         readStringList(o, "menu_types", d.menuTypes);
+        readStringList(o, "dimensions", d.dimensions);
         readStringList(o, "blocked_items", d.blockedItems);
         if (o.has("blocked_slots") && o.get("blocked_slots").isJsonArray()) {
             for (JsonElement el : o.getAsJsonArray("blocked_slots")) {
@@ -277,6 +279,20 @@ public final class StageGenFileReader {
         }
         if (o.has("visible") && category == RestrictionDraft.Category.CLAIM) {
             d.claimVisible = o.get("visible").getAsBoolean();
+        }
+        if (category == RestrictionDraft.Category.DIMENSION && o.has("message") && o.get("message").isJsonPrimitive()) {
+            String msg = o.get("message").getAsString();
+            if (msg == null || msg.isBlank()
+                    || net.unfamily.anotherstages.dimension.StageDimensionRule.DEFAULT_MESSAGE.equals(msg)) {
+                d.dimMessageDefault = true;
+                d.dimMessage = "";
+            } else {
+                d.dimMessageDefault = false;
+                d.dimMessage = msg;
+            }
+        }
+        if (category == RestrictionDraft.Category.DIMENSION && o.has("fallback") && o.get("fallback").isJsonPrimitive()) {
+            d.dimFallback = o.get("fallback").getAsString().trim();
         }
         return d;
     }

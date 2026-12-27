@@ -23,4 +23,16 @@ public interface AnotherStagesEvents {
      * Runtime event (not fired at script load). Requires Another Stages + KubeJS.
      */
     EventHandler STAGE_CHANGED = GROUP.server("stageChanged", () -> StageChangedKubeEvent.class);
+
+    /**
+     * Server scripts: a player was allowed into a dimension.
+     * Runtime event (not fired at script load). Requires Another Stages + KubeJS.
+     */
+    EventHandler DIMENSION_ENTERED = GROUP.server("dimensionEntered", () -> DimensionEnteredKubeEvent.class);
+
+    /**
+     * Server scripts: a stage lock cancelled travel or ejected the player.
+     * Runtime event (not fired at script load). Requires Another Stages + KubeJS.
+     */
+    EventHandler DIMENSION_DENIED = GROUP.server("dimensionDenied", () -> DimensionDeniedKubeEvent.class);
 }
