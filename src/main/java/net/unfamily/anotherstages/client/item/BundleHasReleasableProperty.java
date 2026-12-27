@@ -13,10 +13,12 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Client conditional item model property {@code another_stages:bundle_has_releasable}:
- * returns {@code true} when the held stage bundle contains at least one item that is
+ * returns {@code true} only when the stage bundle is drawn in inventory GUI
+ * ({@link ItemDisplayContext#GUI}) and contains at least one item that is
  * releasable right now (no active stage_item rule blocks it). Drives the
  * {@code minecraft:condition} item model definition that swaps to
- * {@code stage_bundle_full} (layer1 overlay texture).
+ * {@code stage_bundle_full} (layer1 overlay texture). Hand, ground, frames,
+ * and every other display context keep the plain bundle model.
  */
 public record BundleHasReleasableProperty() implements ConditionalItemModelProperty {
     public static final Identifier ID =
@@ -33,7 +35,10 @@ public record BundleHasReleasableProperty() implements ConditionalItemModelPrope
     @Override
     public boolean get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed,
             ItemDisplayContext displayContext) {
-        if (entity == null || stack.isEmpty() || !(stack.getItem() instanceof StageBundleItem)) {
+        if (displayContext != ItemDisplayContext.GUI
+                || entity == null
+                || stack.isEmpty()
+                || !(stack.getItem() instanceof StageBundleItem)) {
             return false;
         }
         return StageBundleItem.hasReleasableItems(stack, entity);
