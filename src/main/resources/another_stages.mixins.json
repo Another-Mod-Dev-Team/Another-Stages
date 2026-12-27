@@ -23,6 +23,8 @@
     "ParticleEngineCrackMixin",
     "ClientLevelDestroyEffectMixin",
     "ItemRendererMixin",
+    "ItemRendererBundleOverlayMixin",
+    "GuiGraphicsBundleOverlayMixin",
     "ItemStackHoverNameMixin"
   ],
   "minVersion": "0.8"
