@@ -210,6 +210,11 @@ public final class AsConfig {
             .gameRestart()
             .define("ars_nouveau", true);
 
+    public static final ModConfigSpec.BooleanValue MIXIN_IRONS_SPELLBOOKS = BUILDER
+            .comment("Gate Iron's Spells 'n Spellbooks casts, Inscription Table, Alchemist Cauldron, Arcane Anvil, and Scroll Forge.")
+            .gameRestart()
+            .define("irons_spellbooks", true);
+
     public static final ModConfigSpec.BooleanValue MIXIN_ASTRALSORCERY = BUILDER
             .comment("Gate Astral Sorcery Altar / Infuser / Lightwell / Crystallizer / Attunement recipes.")
             .gameRestart()
@@ -219,6 +224,46 @@ public final class AsConfig {
             .comment("Gate Forestry CE Worktable and machine recipe path coverage.")
             .gameRestart()
             .define("forestry", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_COOKINGFORBLOCKHEADS = BUILDER
+            .comment("Gate Cooking for Blockheads Cooking Table / Oven / Toaster recipes.")
+            .gameRestart()
+            .define("cookingforblockheads", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_EXDEORUM = BUILDER
+            .comment("Gate Ex Deorum Sieve / Hammer / Crucible / Barrel recipes.")
+            .gameRestart()
+            .define("exdeorum", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_IMMERSIVEENGINEERING = BUILDER
+            .comment("Gate Immersive Engineering crusher / arc furnace / press / squeezer / fermenter / refinery / mixer / sawmill / coke oven / blast furnace / alloy smelter / bottling / cloche / workbench / assembler recipes.")
+            .gameRestart()
+            .define("immersiveengineering", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_INDUSTRIALFOREGOING = BUILDER
+            .comment("Gate Industrial Foregoing Dissolution Chamber / Fluid Extractor / Laser Drill / StoneWork Factory / Resourceful Furnace recipes.")
+            .gameRestart()
+            .define("industrialforegoing", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_CREATECENTRALKITCHEN = BUILDER
+            .comment("Gate Create: Central Kitchen cutting-board conversions on Deployer / Saw.")
+            .gameRestart()
+            .define("create_central_kitchen", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_OCCULTISM = BUILDER
+            .comment("Gate Occultism rituals, Spirit Fire, Crusher / Crystallizer / Smelter spirits, and Miner.")
+            .gameRestart()
+            .define("occultism", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_ARS_ELEMENTAL = BUILDER
+            .comment("Gate Ars Elemental Head Cut drops. Apparatus / Imbuement / rituals inherit Ars Nouveau mixins.")
+            .gameRestart()
+            .define("ars_elemental", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_LETSDO = BUILDER
+            .comment("Gate Let's Do Vinery / Bakery / Brewery / Candlelight / Meadow / Farm & Charm machines.")
+            .gameRestart()
+            .define("letsdo", true);
 
     public static final ModConfigSpec.BooleanValue MIXIN_CLAIM_INTERACT = BUILDER
             .comment("Gate break / place / use / explosions inside stage-locked Library claims.")
@@ -468,8 +513,44 @@ public final class AsConfig {
         return loaded(MIXIN_ARS_NOUVEAU, true);
     }
 
+    public static boolean mixinIronsSpellbooks() {
+        return loaded(MIXIN_IRONS_SPELLBOOKS, true);
+    }
+
     public static boolean mixinAstralSorcery() {
         return loaded(MIXIN_ASTRALSORCERY, true);
+    }
+
+    public static boolean mixinCookingForBlockheads() {
+        return loaded(MIXIN_COOKINGFORBLOCKHEADS, true);
+    }
+
+    public static boolean mixinExDeorum() {
+        return loaded(MIXIN_EXDEORUM, true);
+    }
+
+    public static boolean mixinImmersiveEngineering() {
+        return loaded(MIXIN_IMMERSIVEENGINEERING, true);
+    }
+
+    public static boolean mixinIndustrialForegoing() {
+        return loaded(MIXIN_INDUSTRIALFOREGOING, true);
+    }
+
+    public static boolean mixinCreateCentralKitchen() {
+        return loaded(MIXIN_CREATECENTRALKITCHEN, true);
+    }
+
+    public static boolean mixinOccultism() {
+        return loaded(MIXIN_OCCULTISM, true);
+    }
+
+    public static boolean mixinArsElemental() {
+        return loaded(MIXIN_ARS_ELEMENTAL, true);
+    }
+
+    public static boolean mixinLetsDo() {
+        return loaded(MIXIN_LETSDO, true);
     }
 
     public static boolean mixinClaimInteract() {

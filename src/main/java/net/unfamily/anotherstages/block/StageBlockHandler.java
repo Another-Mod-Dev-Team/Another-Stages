@@ -213,6 +213,11 @@ public final class StageBlockHandler {
         if (obj.has("interact_message")) {
             rule.interactMessage = obj.get("interact_message").getAsString();
         }
+        // Advanced dual form: string (legacy action bar) or object (color / channel / target).
+        rule.breakMessageSpec = net.unfamily.iskalib.text.MessageSpec.parseFlexible(
+                obj.get("break_message"), LOGGER, "stage_block break_message");
+        rule.interactMessageSpec = net.unfamily.iskalib.text.MessageSpec.parseFlexible(
+                obj.get("interact_message"), LOGGER, "stage_block interact_message");
         readList(obj, "tooltips", rule.tooltips);
         rule.hideDefaultTooltips = obj.has("hide_default_tooltips") && obj.get("hide_default_tooltips").getAsBoolean();
         return rule;
@@ -395,7 +400,12 @@ public final class StageBlockHandler {
         if (message == null) {
             return;
         }
-        sp.sendSystemMessage(message, true);
+        net.unfamily.iskalib.text.MessageSpec spec = resolveBreakMessageSpec(rule);
+        if (spec != null) {
+            spec.sendTo(sp);
+        } else {
+            sp.sendSystemMessage(message, true);
+        }
     }
 
     /**
@@ -407,6 +417,9 @@ public final class StageBlockHandler {
         if (rule == null) {
             return null;
         }
+        if (rule.breakMessageSpec != null) {
+            return rule.breakMessageSpec.resolveComponent();
+        }
         if (rule.breakMessageComponent != null) {
             return rule.breakMessageComponent;
         }
@@ -414,6 +427,15 @@ public final class StageBlockHandler {
             return null;
         }
         return resolveText(rule.breakMessage);
+    }
+
+    /**
+     * Advanced break feedback (color / channel / target), or {@code null} when the rule
+     * has no MessageSpec (callers fall back to {@link #resolveBreakMessage}).
+     */
+    @Nullable
+    public static net.unfamily.iskalib.text.MessageSpec resolveBreakMessageSpec(@Nullable StageBlockRule rule) {
+        return rule == null ? null : rule.breakMessageSpec;
     }
 
     /**
@@ -425,6 +447,9 @@ public final class StageBlockHandler {
         if (rule == null) {
             return null;
         }
+        if (rule.interactMessageSpec != null) {
+            return rule.interactMessageSpec.resolveComponent();
+        }
         if (rule.interactMessageComponent != null) {
             return rule.interactMessageComponent;
         }
@@ -432,6 +457,15 @@ public final class StageBlockHandler {
             return null;
         }
         return resolveText(rule.interactMessage);
+    }
+
+    /**
+     * Advanced interact feedback (color / channel / target), or {@code null} when the rule
+     * has no MessageSpec (callers fall back to {@link #resolveInteractMessage}).
+     */
+    @Nullable
+    public static net.unfamily.iskalib.text.MessageSpec resolveInteractMessageSpec(@Nullable StageBlockRule rule) {
+        return rule == null ? null : rule.interactMessageSpec;
     }
 
     /**

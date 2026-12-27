@@ -189,20 +189,35 @@ public final class ItemRestrictionManager {
         /** Opt into default pickup-denied action-bar lang, or silence with {@code false}. */
         public ItemRestrictBuilder pickupMessage(boolean useDefault) {
             rule.pickupMessageComponent = null;
+            rule.pickupMessageSpec = null;
             rule.pickupMessage = useDefault ? StageItemHandler.DEFAULT_PICKUP_MESSAGE : "";
             return this;
         }
 
         public ItemRestrictBuilder pickupMessage(String message) {
             rule.pickupMessageComponent = null;
+            rule.pickupMessageSpec = null;
             rule.pickupMessage = message == null ? "" : message;
             return this;
         }
 
         public ItemRestrictBuilder pickupMessage(Component component) {
+            rule.pickupMessageSpec = null;
             if (component != null) {
                 rule.pickupMessageComponent = component;
             }
+            return this;
+        }
+
+        /**
+         * Advanced pickup message ({@code IskaLib.message()} builder): stores the full spec
+         * (text + color + channel + target). Set {@code .display()} explicitly — legacy
+         * verb defaults (action bar) do not apply to the builder.
+         */
+        public ItemRestrictBuilder pickupMessage(net.unfamily.iskalib.text.MessageBuilder message) {
+            rule.pickupMessageComponent = null;
+            rule.pickupMessage = "";
+            rule.pickupMessageSpec = message == null ? null : message.toSpec();
             return this;
         }
 
@@ -273,8 +288,24 @@ public final class ItemRestrictionManager {
             return this;
         }
 
+        /**
+         * Tooltip line from an {@code IskaLib.message()} builder: contributes text + color only
+         * (channel / target are ignored — tooltips render, they do not send).
+         */
+        public ItemRestrictBuilder tooltip(net.unfamily.iskalib.text.MessageBuilder message) {
+            if (message != null) {
+                rule.componentTooltips.add(message.toTooltipComponent());
+            }
+            return this;
+        }
+
         public ItemRestrictBuilder tooltips(Object tips) {
             rule.tooltips.clear();
+            // Advanced single-builder form: text + color only (display / target ignored here).
+            if (tips instanceof net.unfamily.iskalib.text.MessageBuilder message) {
+                rule.componentTooltips.add(message.toTooltipComponent());
+                return this;
+            }
             rule.tooltips.addAll(KubeStageMaps.stringList(tips));
             return this;
         }
@@ -297,6 +328,7 @@ public final class ItemRestrictionManager {
 
         /** Custom hidden display name (Kube Text/Component). Implies {@code hide_item_name}. */
         public ItemRestrictBuilder hiddenItemName(Component component) {
+            rule.hiddenItemNameSpec = null;
             if (component != null) {
                 rule.hiddenItemNameComponent = component;
                 rule.hideItemName = true;
@@ -306,8 +338,23 @@ public final class ItemRestrictionManager {
 
         /** Custom hidden display name as lang key or literal string (datapack-compatible). */
         public ItemRestrictBuilder hiddenItemName(String name) {
+            rule.hiddenItemNameSpec = null;
             if (name != null && !name.isBlank()) {
                 rule.hiddenItemName = name.trim();
+                rule.hideItemName = true;
+            }
+            return this;
+        }
+
+        /**
+         * Custom hidden display name from an {@code IskaLib.message()} builder: text + color
+         * only (channel / target ignored — names render, they do not send).
+         */
+        public ItemRestrictBuilder hiddenItemName(net.unfamily.iskalib.text.MessageBuilder message) {
+            if (message != null) {
+                rule.hiddenItemNameSpec = message.toSpec();
+                rule.hiddenItemName = "";
+                rule.hiddenItemNameComponent = null;
                 rule.hideItemName = true;
             }
             return this;

@@ -22,6 +22,12 @@ public final class StageClaimRule {
     public final List<StageCondition> explosionStages = new ArrayList<>();
     public String message = DEFAULT_MESSAGE;
     /**
+     * Advanced message (Library {@link net.unfamily.iskalib.text.MessageSpec}): color / channel
+     * (chat, action_bar, title) / target selector. Wins over the plain string.
+     * Since AS 1.1.0.0.0 (Library 1.16.0.0.0+); legacy string form unchanged.
+     */
+    public net.unfamily.iskalib.text.MessageSpec messageSpec;
+    /**
      * Map visibility override for this bind. {@code null} inherits the resolved lock rule
      * (rule default {@code true}).
      */

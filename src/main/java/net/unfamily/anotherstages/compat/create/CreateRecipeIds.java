@@ -29,6 +29,8 @@ import java.util.Set;
 public final class CreateRecipeIds {
     /** Create JEI / convert suffix ({@code ResourceLocation#withSuffix}). */
     public static final String USING_DEPLOYER_SUFFIX = "_using_deployer";
+    /** Central Kitchen saw conversion suffix. */
+    public static final String USING_SAW_SUFFIX = "_using_saw";
 
     private CreateRecipeIds() {}
 
@@ -72,9 +74,17 @@ public final class CreateRecipeIds {
         if (parent != null) {
             out.add(parent);
         }
+        ResourceLocation sawParent = parentOfUsingSaw(recipeId);
+        if (sawParent != null) {
+            out.add(sawParent);
+        }
         ResourceLocation synthetic = asUsingDeployer(recipeId);
         if (synthetic != null) {
             out.add(synthetic);
+        }
+        ResourceLocation sawSynthetic = asUsingSaw(recipeId);
+        if (sawSynthetic != null) {
+            out.add(sawSynthetic);
         }
     }
 
@@ -110,5 +120,35 @@ public final class CreateRecipeIds {
 
     public static boolean isUsingDeployerId(@Nullable ResourceLocation recipeId) {
         return parentOfUsingDeployer(recipeId) != null;
+    }
+
+    /**
+     * {@code ns:path_using_saw} → {@code ns:path}; otherwise {@code null}.
+     */
+    @Nullable
+    public static ResourceLocation parentOfUsingSaw(@Nullable ResourceLocation recipeId) {
+        if (recipeId == null) {
+            return null;
+        }
+        String path = recipeId.getPath();
+        if (!path.endsWith(USING_SAW_SUFFIX)) {
+            return null;
+        }
+        String parentPath = path.substring(0, path.length() - USING_SAW_SUFFIX.length());
+        if (parentPath.isEmpty()) {
+            return null;
+        }
+        return ResourceLocation.fromNamespaceAndPath(recipeId.getNamespace(), parentPath);
+    }
+
+    /**
+     * {@code ns:path} → {@code ns:path_using_saw}; already-suffixed or null → {@code null}.
+     */
+    @Nullable
+    public static ResourceLocation asUsingSaw(@Nullable ResourceLocation recipeId) {
+        if (recipeId == null || parentOfUsingSaw(recipeId) != null || parentOfUsingDeployer(recipeId) != null) {
+            return null;
+        }
+        return recipeId.withSuffix(USING_SAW_SUFFIX);
     }
 }

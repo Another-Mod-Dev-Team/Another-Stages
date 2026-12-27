@@ -92,7 +92,12 @@ public final class StageGuiBootstrap {
         StageGuiRule msgRule = StageGuiHandler.firstBlockOpenMessage(active);
         player.closeContainer();
         if (msgRule != null) {
-            player.sendSystemMessage(StageGuiHandler.resolveMessage(msgRule), true);
+            net.unfamily.iskalib.text.MessageSpec spec = StageGuiHandler.resolveMessageSpec(msgRule);
+            if (spec != null) {
+                spec.sendTo(player);
+            } else {
+                player.sendSystemMessage(StageGuiHandler.resolveMessage(msgRule), true);
+            }
         }
     }
 }

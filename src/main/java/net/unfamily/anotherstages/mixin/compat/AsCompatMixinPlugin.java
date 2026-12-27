@@ -70,6 +70,9 @@ public final class AsCompatMixinPlugin implements IMixinConfigPlugin {
         if (lower.contains("createnewage") || lower.contains("compat.createnewage")) {
             return isLoaded("create_new_age");
         }
+        if (lower.contains("createcentralkitchen")) {
+            return isLoaded("create_central_kitchen");
+        }
         if (lower.contains(".create.") || lower.contains("compat.create")) {
             return isLoaded("create");
         }
@@ -112,11 +115,40 @@ public final class AsCompatMixinPlugin implements IMixinConfigPlugin {
         if (lower.contains("neovitae")) {
             return isLoaded("neovitae");
         }
+        if (lower.contains("arselemental") || lower.contains("ars_elemental")) {
+            return isLoaded("ars_elemental");
+        }
         if (lower.contains("arsnouveau") || lower.contains("ars_nouveau")) {
             return isLoaded("ars_nouveau");
         }
+        if (lower.contains("ironsspells") || lower.contains("irons_spellbooks")) {
+            return isLoaded("irons_spellbooks");
+        }
+        if (lower.contains("occultism")) {
+            return isLoaded("occultism");
+        }
+        if (lower.contains(".letsdo.") || lower.contains("compat.letsdo")) {
+            return isLoaded("vinery")
+                    || isLoaded("bakery")
+                    || isLoaded("brewery")
+                    || isLoaded("candlelight")
+                    || isLoaded("meadow")
+                    || isLoaded("farm_and_charm");
+        }
         if (lower.contains("astralsorcery")) {
             return isLoaded("astralsorcery");
+        }
+        if (lower.contains("cookingforblockheads")) {
+            return isLoaded("cookingforblockheads");
+        }
+        if (lower.contains("exdeorum")) {
+            return isLoaded("exdeorum");
+        }
+        if (lower.contains("immersiveengineering")) {
+            return isLoaded("immersiveengineering");
+        }
+        if (lower.contains("industrialforegoing") || lower.contains("titaniumrecipeutil")) {
+            return isLoaded("industrialforegoing");
         }
         if (lower.contains("extendedae") || lower.contains("expatternprovider")) {
             return isLoaded("extendedae") || isLoaded("expatternprovider");

@@ -63,6 +63,7 @@ public final class StageDatapackReloadHooks {
             StageRecipeBootstrap.reload(rm);
             StageBlockBootstrap.reload(rm);
             StageGuiBootstrap.reload(rm);
+            net.unfamily.anotherstages.spell.StageSpellBootstrap.reload(rm);
             net.unfamily.anotherstages.claim.StageClaimBootstrap.reload(rm);
             net.unfamily.anotherstages.dimension.StageDimensionBootstrap.reload(rm);
             net.unfamily.anotherstages.item.curio.CurioRuntimeRules.loadAll(rm);

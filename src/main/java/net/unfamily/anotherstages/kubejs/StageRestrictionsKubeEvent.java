@@ -14,4 +14,5 @@ public final class StageRestrictionsKubeEvent implements KubeEvent {
     public final CurioRuntimeRestrictionManager curioRuntime = new CurioRuntimeRestrictionManager();
     public final ClaimRestrictionManager claims = new ClaimRestrictionManager();
     public final DimensionRestrictionManager dimensions = new DimensionRestrictionManager();
+    public final SpellRestrictionManager spells = new SpellRestrictionManager();
 }

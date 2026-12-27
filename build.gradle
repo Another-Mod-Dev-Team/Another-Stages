@@ -201,6 +201,7 @@ dependencies {
 
     // Soft runtime deps for optional local mods (Utils / Colossal / Bridge)
     localRuntime "curse.maven:fusion-connected-textures-854949:${fusion_file_id}"
+    compileOnly "curse.maven:titanium-287342:${titanium_file_id}"
     localRuntime "curse.maven:titanium-287342:${titanium_file_id}"
     localRuntime "curse.maven:replication-638351:${replication_file_id}"
     compileOnly "curse.maven:iron-furnaces-237664:${ironfurnaces_file_id}"
@@ -247,7 +248,7 @@ dependencies {
     localRuntime "curse.maven:create-enchantment-industry-688768:${create_enchantment_industry_file_id}"
     // Central Kitchen soft-only: GameTest refs Hearth & Harvest → crash without full FD food stack
     compileOnly "curse.maven:create-central-kitchen-820977:${create_central_kitchen_file_id}"
-    // localRuntime "curse.maven:create-central-kitchen-820977:${create_central_kitchen_file_id}"
+    localRuntime "curse.maven:create-central-kitchen-820977:${create_central_kitchen_file_id}"
     compileOnly files('libs/esl-neoforge-1.21.1-1.0.3.jar')
     compileOnly "curse.maven:create-new-age-905861:${create_new_age_file_id}"
     localRuntime "curse.maven:create-new-age-905861:${create_new_age_file_id}"
@@ -269,6 +270,15 @@ dependencies {
     // Magic recipe-lock runtime: Ars Nouveau, Thaumaturge, Neo Vitae, Astral Sorcery
     compileOnly "curse.maven:ars-nouveau-401955:${ars_nouveau_file_id}"
     localRuntime "curse.maven:ars-nouveau-401955:${ars_nouveau_file_id}"
+    // Iron's Spells 'n Spellbooks cast/machine gating (Modrinth maven pins, one below latest)
+    compileOnly "maven.modrinth:irons-spells-n-spellbooks:${irons_spellbooks_version}"
+    localRuntime "maven.modrinth:irons-spells-n-spellbooks:${irons_spellbooks_version}"
+    compileOnly "maven.modrinth:irons-lib:${irons_lib_version}"
+    localRuntime "maven.modrinth:irons-lib:${irons_lib_version}"
+    compileOnly "maven.modrinth:playeranimator:${playeranimator_version}"
+    localRuntime "maven.modrinth:playeranimator:${playeranimator_version}"
+    compileOnly "curse.maven:ars-elemental-561470:${arselemental_file_id}"
+    localRuntime "curse.maven:ars-elemental-561470:${arselemental_file_id}"
     compileOnly "curse.maven:thaumaturge-1628024:${thaumaturge_file_id}"
     localRuntime "curse.maven:thaumaturge-1628024:${thaumaturge_file_id}"
     localRuntime "curse.maven:lithostitched-936015:${lithostitched_file_id}"
@@ -279,6 +289,18 @@ dependencies {
     localRuntime "curse.maven:astral-sorcery-241721:${astralsorcery_file_id}"
     compileOnly "curse.maven:observerlib-316833:${observerlib_file_id}"
     localRuntime "curse.maven:observerlib-316833:${observerlib_file_id}"
+
+    // Cooking for Blockheads + Ex Deorum + Immersive Engineering + Industrial Foregoing
+    compileOnly "curse.maven:cooking-for-blockheads-231484:${cookingforblockheads_file_id}"
+    localRuntime "curse.maven:cooking-for-blockheads-231484:${cookingforblockheads_file_id}"
+    compileOnly "curse.maven:balm-531761:${balm_file_id}"
+    localRuntime "curse.maven:balm-531761:${balm_file_id}"
+    compileOnly "curse.maven:ex-deorum-901420:${exdeorum_file_id}"
+    localRuntime "curse.maven:ex-deorum-901420:${exdeorum_file_id}"
+    compileOnly "curse.maven:immersive-engineering-231951:${immersiveengineering_file_id}"
+    localRuntime "curse.maven:immersive-engineering-231951:${immersiveengineering_file_id}"
+    compileOnly "curse.maven:industrial-foregoing-266515:${industrialforegoing_file_id}"
+    localRuntime "curse.maven:industrial-foregoing-266515:${industrialforegoing_file_id}"
     compileOnly "curse.maven:crafting-station-318551:${craftingstation_file_id}"
     localRuntime "curse.maven:crafting-station-318551:${craftingstation_file_id}"
     compileOnly "curse.maven:forestry-community-edition-1056828:${forestry_file_id}"
@@ -293,6 +315,25 @@ dependencies {
     compileOnly "curse.maven:integrated-crafting-287357:${integratedcrafting_file_id}"
     localRuntime "curse.maven:integrated-crafting-287357:${integratedcrafting_file_id}"
     localRuntime "curse.maven:guideme-1173950:${guideme_file_id}"
+
+    // Occultism + Let's Do recipe-lock runtime
+    compileOnly "curse.maven:occultism-361026:${occultism_file_id}"
+    localRuntime "curse.maven:occultism-361026:${occultism_file_id}"
+    compileOnly "curse.maven:smartbrainlib-661293:${smartbrainlib_file_id}"
+    localRuntime "curse.maven:smartbrainlib-661293:${smartbrainlib_file_id}"
+    compileOnly "curse.maven:lets-do-vinery-704465:${letsdo_vinery_file_id}"
+    localRuntime "curse.maven:lets-do-vinery-704465:${letsdo_vinery_file_id}"
+    compileOnly "curse.maven:lets-do-meadow-821483:${letsdo_meadow_file_id}"
+    localRuntime "curse.maven:lets-do-meadow-821483:${letsdo_meadow_file_id}"
+    compileOnly "curse.maven:lets-do-bakery-1038130:${letsdo_bakery_file_id}"
+    localRuntime "curse.maven:lets-do-bakery-1038130:${letsdo_bakery_file_id}"
+    compileOnly "curse.maven:lets-do-brewery-1038106:${letsdo_brewery_file_id}"
+    localRuntime "curse.maven:lets-do-brewery-1038106:${letsdo_brewery_file_id}"
+    compileOnly "curse.maven:lets-do-candlelight-1038117:${letsdo_candlelight_file_id}"
+    localRuntime "curse.maven:lets-do-candlelight-1038117:${letsdo_candlelight_file_id}"
+    compileOnly "curse.maven:lets-do-farm-and-charm-1038103:${letsdo_farmcharm_file_id}"
+    localRuntime "curse.maven:lets-do-farm-and-charm-1038103:${letsdo_farmcharm_file_id}"
+    localRuntime "curse.maven:do-api-1733606:${letsdo_foundation_file_id}"
 
     // Soft runtime deps often pulled by Library integrations
     localRuntime "curse.maven:ftb-library-forge-404465:8569579"

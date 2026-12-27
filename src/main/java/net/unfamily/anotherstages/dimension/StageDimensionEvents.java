@@ -346,7 +346,12 @@ public final class StageDimensionEvents {
     }
 
     private static void warn(ServerPlayer player, StageDimensionRule lock) {
-        player.sendSystemMessage(StageDimensionHandler.resolveMessage(lock), true);
+        net.unfamily.iskalib.text.MessageSpec spec = StageDimensionHandler.resolveMessageSpec(lock);
+        if (spec != null) {
+            spec.sendTo(player);
+        } else {
+            player.sendSystemMessage(StageDimensionHandler.resolveMessage(lock), true);
+        }
     }
 
     private static ServerLevel levelOf(MinecraftServer server, String dimId) {

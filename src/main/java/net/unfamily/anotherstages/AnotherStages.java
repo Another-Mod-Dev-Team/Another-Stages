@@ -37,6 +37,7 @@ public class AnotherStages {
         StageRecipeBootstrap.install();
         StageBlockBootstrap.install();
         StageGuiBootstrap.install();
+        net.unfamily.anotherstages.spell.StageSpellBootstrap.install();
         net.unfamily.anotherstages.claim.StageClaimBootstrap.install();
         net.unfamily.anotherstages.dimension.StageDimensionBootstrap.install();
         net.unfamily.anotherstages.kubejs.KubejsStageSoftReload.install();

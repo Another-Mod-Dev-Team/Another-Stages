@@ -260,6 +260,11 @@ public final class StageClaimHandler {
         if (player == null || hit == null || hit.lock() == null) {
             return;
         }
+        net.unfamily.iskalib.text.MessageSpec spec = hit.lock().messageSpec;
+        if (spec != null && !spec.isEmpty()) {
+            spec.sendTo(player);
+            return;
+        }
         String raw = hit.lock().message;
         if (raw == null || raw.isBlank()) {
             return;
@@ -292,6 +297,8 @@ public final class StageClaimHandler {
                 : "AND";
         parseConditions(obj, "explosion_stages", bind.explosionStages, true);
         if (obj.has("message")) {
+            bind.messageSpec = net.unfamily.iskalib.text.MessageSpec.parseFlexible(
+                    obj.get("message"), LOGGER, "stage_claim bind " + bind.id);
             bind.message = obj.get("message").getAsString();
         }
         if (obj.has("visible")) {
@@ -310,6 +317,8 @@ public final class StageClaimHandler {
                 : "AND";
         parseConditions(obj, "explosion_stages", lock.explosionStages, true);
         if (obj.has("message")) {
+            lock.messageSpec = net.unfamily.iskalib.text.MessageSpec.parseFlexible(
+                    obj.get("message"), LOGGER, "stage_claim rule " + lock.id);
             lock.message = obj.get("message").getAsString();
         }
         if (obj.has("visible")) {
@@ -364,6 +373,7 @@ public final class StageClaimHandler {
             lock.explosionStagesLogic = bind.explosionStagesLogic;
             lock.explosionStages.addAll(bind.explosionStages);
             lock.message = bind.message;
+            lock.messageSpec = bind.messageSpec;
             if (bind.visible != null) {
                 lock.visible = bind.visible;
                 lock.visibleSet = true;

@@ -50,6 +50,13 @@ public final class StageBlockRule {
     @Nullable
     public Component breakMessageComponent;
     /**
+     * Advanced break message (Library {@link net.unfamily.iskalib.text.MessageSpec}): color /
+     * channel (chat, action_bar, title) / target selector. Wins over string and plain Component.
+     * Since AS 1.1.0.0.0 (Library 1.16.0.0.0+); legacy string form unchanged.
+     */
+    @Nullable
+    public net.unfamily.iskalib.text.MessageSpec breakMessageSpec;
+    /**
      * Interact action-bar text: lang key or literal.
      * Default blank = silent; use {@link #DEFAULT_INTERACT_MESSAGE} via {@code .interactMessage(true)}.
      */
@@ -57,6 +64,9 @@ public final class StageBlockRule {
     /** Kube {@code Text}/{@code Component} interact message; wins over {@link #interactMessage} when set. */
     @Nullable
     public Component interactMessageComponent;
+    /** Advanced interact message (Library {@link net.unfamily.iskalib.text.MessageSpec}); wins over both. */
+    @Nullable
+    public net.unfamily.iskalib.text.MessageSpec interactMessageSpec;
     public List<String> tooltips = new ArrayList<>();
     public boolean hideDefaultTooltips = false;
     /** KubeJS Component tooltips (in addition to string tooltips). */

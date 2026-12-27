@@ -103,6 +103,28 @@ public final class KubeStageMaps {
         }
     }
 
+    /**
+     * Fills a spell-rule stage list from the KubeJS map form
+     * ({@code {stage_type: 'player'|'team'|'world', stage: '…', is: false}}).
+     */
+    public static void fillSpellStages(Object raw, List<net.unfamily.anotherstages.spell.StageSpellRule.SpellStageCondition> out) {
+        out.clear();
+        if (!(raw instanceof Collection<?> col)) {
+            return;
+        }
+        for (Object o : col) {
+            if (!(o instanceof Map<?, ?> map)) {
+                continue;
+            }
+            net.unfamily.anotherstages.spell.StageSpellRule.SpellStageCondition c =
+                    new net.unfamily.anotherstages.spell.StageSpellRule.SpellStageCondition();
+            c.stageType = str(map, "stage_type", "player").trim().toLowerCase(java.util.Locale.ROOT);
+            c.stage = str(map, "stage", "").trim();
+            c.is = bool(map, "is", false);
+            out.add(c);
+        }
+    }
+
     private static StageItemHandler.StageCondition parseItemStage(Object o) {
         if (!(o instanceof Map<?, ?> map)) {
             return null;

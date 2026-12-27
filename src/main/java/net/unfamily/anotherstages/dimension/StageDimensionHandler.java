@@ -181,6 +181,11 @@ public final class StageDimensionHandler {
         if (ruleObj.has("message") && ruleObj.get("message").isJsonPrimitive()) {
             rule.message = ruleObj.get("message").getAsString();
         }
+        // Advanced dual form: string (legacy action bar) or object (color / channel / target).
+        if (ruleObj.has("message")) {
+            rule.messageSpec = net.unfamily.iskalib.text.MessageSpec.parseFlexible(
+                    ruleObj.get("message"), LOGGER, "stage_dimension " + rule.id);
+        }
         if (ruleObj.has("fallback") && ruleObj.get("fallback").isJsonPrimitive()) {
             rule.fallback = ruleObj.get("fallback").getAsString().trim();
         }
@@ -302,6 +307,9 @@ public final class StageDimensionHandler {
         if (rule == null) {
             return Component.translatable(StageDimensionRule.DEFAULT_MESSAGE);
         }
+        if (rule.messageSpec != null) {
+            return rule.messageSpec.resolveComponent();
+        }
         if (rule.messageComponent != null) {
             return rule.messageComponent;
         }
@@ -313,5 +321,14 @@ public final class StageDimensionHandler {
             return Component.translatable(raw);
         }
         return Component.literal(raw);
+    }
+
+    /**
+     * Advanced feedback for the highest-priority locking rule, or {@code null} when the rule
+     * has no MessageSpec (callers fall back to {@link #resolveMessage}).
+     */
+    @Nullable
+    public static net.unfamily.iskalib.text.MessageSpec resolveMessageSpec(@Nullable StageDimensionRule rule) {
+        return rule == null ? null : rule.messageSpec;
     }
 }

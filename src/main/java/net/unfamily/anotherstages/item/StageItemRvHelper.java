@@ -151,6 +151,9 @@ public final class StageItemRvHelper {
                 if (rule.hiddenItemNameComponent != null) {
                     return rule.hiddenItemNameComponent.copy();
                 }
+                if (rule.hiddenItemNameSpec != null) {
+                    return rule.hiddenItemNameSpec.resolveComponent();
+                }
                 if (rule.hiddenItemName != null && !rule.hiddenItemName.isBlank()) {
                     return resolveNameString(rule.hiddenItemName.trim());
                 }

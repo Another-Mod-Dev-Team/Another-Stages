@@ -188,6 +188,11 @@ public final class StageGuiHandler {
         if (ruleObj.has("message") && ruleObj.get("message").isJsonPrimitive()) {
             rule.message = ruleObj.get("message").getAsString();
         }
+        // Advanced dual form: string (legacy action bar) or object (color / channel / target).
+        if (ruleObj.has("message")) {
+            rule.messageSpec = net.unfamily.iskalib.text.MessageSpec.parseFlexible(
+                    ruleObj.get("message"), LOGGER, "stage_gui message");
+        }
         rule.blockOpen = !ruleObj.has("block_open") || ruleObj.get("block_open").getAsBoolean();
         if (ruleObj.has("blocked_slots") && ruleObj.get("blocked_slots").isJsonArray()) {
             for (JsonElement el : ruleObj.getAsJsonArray("blocked_slots")) {
@@ -297,6 +302,9 @@ public final class StageGuiHandler {
         if (rule == null) {
             return Component.translatable(StageGuiRule.DEFAULT_MESSAGE);
         }
+        if (rule.messageSpec != null) {
+            return rule.messageSpec.resolveComponent();
+        }
         if (rule.messageComponent != null) {
             return rule.messageComponent;
         }
@@ -308,6 +316,15 @@ public final class StageGuiHandler {
             return Component.translatable(raw);
         }
         return Component.literal(raw);
+    }
+
+    /**
+     * Advanced feedback for the first block-open rule, or {@code null} when no rule
+     * carries a MessageSpec (callers fall back to {@link #resolveMessage}).
+     */
+    @Nullable
+    public static net.unfamily.iskalib.text.MessageSpec resolveMessageSpec(@Nullable StageGuiRule rule) {
+        return rule == null ? null : rule.messageSpec;
     }
 
     public static boolean shouldBlockOpen(List<StageGuiRule> active) {
