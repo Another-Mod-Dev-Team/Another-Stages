@@ -265,6 +265,41 @@ public final class AsConfig {
             .gameRestart()
             .define("letsdo", true);
 
+    public static final ModConfigSpec.BooleanValue MIXIN_DELIGHT_ADDONS = BUILDER
+            .comment("Gate Delight addon machines: My Nether's Delight Blazier, Expanded Delight Juicer (stoves inherit the Farmer's Delight gate).")
+            .gameRestart()
+            .define("delight_addons", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_ARS_ADDITIONS = BUILDER
+            .comment("Gate Ars Additions Enchanting Wixie Cauldron (other recipes inherit Ars Nouveau mixins).")
+            .gameRestart()
+            .define("ars_additions", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_BREWIN_CHEWIN = BUILDER
+            .comment("Gate Brewin' And Chewin' Keg fermentation.")
+            .gameRestart()
+            .define("brewin_and_chewin", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_CREATE_FAN_TYPES = BUILDER
+            .comment("Gate addon Create fan processing types by registry id (Garnished dye blowing / freezing, Dreams n' Desires seething / sanding / freezing / dragon breathing, ...). Vanilla Create fan types keep their own gates.")
+            .gameRestart()
+            .define("create_fan_types", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_CREATE_DIESEL_GENERATORS = BUILDER
+            .comment("Gate Create: Diesel Generators Distillation Tank, Bulk Fermenter, Basin Spout Casting, wire cutters and hammer.")
+            .gameRestart()
+            .define("create_diesel_generators", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_FLUX_NETWORKS = BUILDER
+            .comment("Gate the Flux Networks in-world flux dust recipe (obsidian bonk). Crafting recipes inherit the vanilla lock.")
+            .gameRestart()
+            .define("flux_networks", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_MECHANICAL_EXTRUDER = BUILDER
+            .comment("Gate Create: Mechanical Extruder extruding recipes.")
+            .gameRestart()
+            .define("mechanical_extruder", true);
+
     public static final ModConfigSpec.BooleanValue MIXIN_CLAIM_INTERACT = BUILDER
             .comment("Gate break / place / use / explosions inside stage-locked Library claims.")
             .gameRestart()
@@ -551,6 +586,34 @@ public final class AsConfig {
 
     public static boolean mixinLetsDo() {
         return loaded(MIXIN_LETSDO, true);
+    }
+
+    public static boolean mixinDelightAddons() {
+        return loaded(MIXIN_DELIGHT_ADDONS, true);
+    }
+
+    public static boolean mixinArsAdditions() {
+        return loaded(MIXIN_ARS_ADDITIONS, true);
+    }
+
+    public static boolean mixinBrewinChewin() {
+        return loaded(MIXIN_BREWIN_CHEWIN, true);
+    }
+
+    public static boolean mixinCreateFanTypes() {
+        return loaded(MIXIN_CREATE_FAN_TYPES, true);
+    }
+
+    public static boolean mixinCreateDieselGenerators() {
+        return loaded(MIXIN_CREATE_DIESEL_GENERATORS, true);
+    }
+
+    public static boolean mixinFluxNetworks() {
+        return loaded(MIXIN_FLUX_NETWORKS, true);
+    }
+
+    public static boolean mixinMechanicalExtruder() {
+        return loaded(MIXIN_MECHANICAL_EXTRUDER, true);
     }
 
     public static boolean mixinClaimInteract() {

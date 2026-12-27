@@ -32,6 +32,17 @@ public final class CreateRecipeIds {
     /** Central Kitchen saw conversion suffix. */
     public static final String USING_SAW_SUFFIX = "_using_saw";
 
+    /**
+     * Registry ids of the four vanilla Create fan processing types. Their gating is
+     * handled by the dedicated per-type mixins (FanBlastingTypeMixin etc.), so the
+     * catch-all fan-type gate skips them.
+     */
+    public static final Set<ResourceLocation> VANILLA_FAN_TYPES = Set.of(
+            ResourceLocation.fromNamespaceAndPath("create", "blasting"),
+            ResourceLocation.fromNamespaceAndPath("create", "smoking"),
+            ResourceLocation.fromNamespaceAndPath("create", "haunting"),
+            ResourceLocation.fromNamespaceAndPath("create", "splashing"));
+
     private CreateRecipeIds() {}
 
     /** @deprecated use {@link RecipeInstanceIds#clear()} */

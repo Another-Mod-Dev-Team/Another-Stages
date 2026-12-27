@@ -97,8 +97,32 @@ public final class AsCompatMixinPlugin implements IMixinConfigPlugin {
         if (lower.contains("forestry")) {
             return isLoaded("forestry");
         }
+        if (lower.contains("mynethersdelight") || lower.contains("mynethers_delight")) {
+            // My Nether's Delight stove inherits the FD AbstractStoveBlockEntity mixin;
+            // only the Blazier mixin is MND-specific.
+            return isLoaded("mynethersdelight") && isLoaded("farmersdelight");
+        }
+        if (lower.contains("expandeddelight")) {
+            // Expanded Delight Juicer mixin; stove-like blocks inherit the FD mixin.
+            return isLoaded("expandeddelight") && isLoaded("farmersdelight");
+        }
         if (lower.contains("farmersdelight")) {
             return isLoaded("farmersdelight");
+        }
+        if (lower.contains("arsadditions") || lower.contains("ars_additions")) {
+            return isLoaded("ars_additions") && isLoaded("ars_nouveau");
+        }
+        if (lower.contains("brewinandchewin") || lower.contains("brewin_and_chewin")) {
+            return isLoaded("brewinandchewin");
+        }
+        if (lower.contains("createdieselgenerators") || lower.contains("create_diesel_generators")) {
+            return isLoaded("createdieselgenerators") && isLoaded("create");
+        }
+        if (lower.contains("fluxnetworks")) {
+            return isLoaded("fluxnetworks");
+        }
+        if (lower.contains("mechanicalextruder")) {
+            return isLoaded("create_mechanical_extruder") && isLoaded("create");
         }
         if (lower.contains(".powah.") || lower.contains("compat.powah")) {
             return isLoaded("powah");

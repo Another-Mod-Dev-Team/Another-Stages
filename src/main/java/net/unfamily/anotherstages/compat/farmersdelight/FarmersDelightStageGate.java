@@ -43,6 +43,22 @@ public final class FarmersDelightStageGate {
         return RecipeStageGate.isBlockedForMachine(holder.id(), be, level);
     }
 
+    /**
+     * Delight addon BEs (My Nether's Delight Blazier, Expanded Delight Juicer) that do
+     * not extend FD block entities: gated by {@code mixins.delight_addons} instead of
+     * the base FD toggle.
+     */
+    public static boolean addonHolderBlocked(@Nullable RecipeHolder<?> holder, @Nullable BlockEntity be) {
+        if (!AsConfig.mixinDelightAddons() || holder == null || be == null) {
+            return false;
+        }
+        Level level = be.getLevel();
+        if (level == null || level.isClientSide()) {
+            return false;
+        }
+        return RecipeStageGate.isBlockedForMachine(holder.id(), be, level);
+    }
+
     public static boolean cuttingBlocked(
             @Nullable RecipeHolder<?> holder, @Nullable BlockEntity be, @Nullable Player player) {
         if (!enabled() || holder == null || be == null) {
