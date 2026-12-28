@@ -57,6 +57,7 @@
     "farmersdelight.CookingPotBlockEntityMixin",
     "farmersdelight.CuttingBoardBlockEntityMixin",
     "farmersdelight.SkilletBlockEntityMixin",
+    "farmersdelight.AbstractStoveBlockEntityMixin",
     "powah.EnergizingOrbBlockEntityMixin",
     "mysticalagriculture.InfusionAltarTileEntityMixin",
     "mysticalagriculture.AwakeningAltarTileEntityMixin",
