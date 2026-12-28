@@ -124,6 +124,12 @@ public final class AsCompatMixinPlugin implements IMixinConfigPlugin {
         if (lower.contains("mechanicalextruder")) {
             return isLoaded("create_mechanical_extruder") && isLoaded("create");
         }
+        if (lower.contains("tfmg")) {
+            return isLoaded("tfmg") && isLoaded("create");
+        }
+        if (lower.contains("createbigcannons")) {
+            return isLoaded("createbigcannons") && isLoaded("create");
+        }
         if (lower.contains(".powah.") || lower.contains("compat.powah")) {
             return isLoaded("powah");
         }
@@ -179,6 +185,28 @@ public final class AsCompatMixinPlugin implements IMixinConfigPlugin {
         }
         if (lower.contains("advancedae")) {
             return isLoaded("advanced_ae") || isLoaded("advancedae");
+        }
+        // Magnet gating compat: one mixin per magnet mod.
+        if (lower.contains("magnetitemmixin")) {
+            return isLoaded("simplemagnets");
+        }
+        if (lower.contains("magnetupgradewrappermixin")) {
+            return isLoaded("sophisticatedcore");
+        }
+        if (lower.contains("electromagnetitemmixin")) {
+            return isLoaded("enderio");
+        }
+        if (lower.contains("demagnetmixin")) {
+            return isLoaded("draconicevolution");
+        }
+        if (lower.contains("magnetismmobeffectmixin")) {
+            return isLoaded("artifacts");
+        }
+        if (lower.contains("aaemagnethelpersmixin")) {
+            return isLoaded("advanced_ae") || isLoaded("advancedae");
+        }
+        if (lower.contains("entitymagnetspellmixin")) {
+            return isLoaded("ars_elemental");
         }
         return true;
     }

@@ -166,6 +166,15 @@ public final class ItemRestrictionManager {
         }
 
         /**
+         * When true, magnet mods must not attract, teleport or vacuum matching ItemEntities
+         * while the rule is active for the holder player. Default false.
+         */
+        public ItemRestrictBuilder blockMagnets(boolean blockMagnets) {
+            rule.blockMagnets = blockMagnets;
+            return this;
+        }
+
+        /**
          * Redirects blocked pickups and drop/delete sweeps into an equipped stage bundle.
          * Default is dynamic: {@code true} when {@code can_pickup} is {@code false}, else {@code false}.
          */

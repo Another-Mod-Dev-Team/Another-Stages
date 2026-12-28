@@ -589,6 +589,9 @@ public class StageItemHandler {
 
                     // can_pickup defaults to true (legacy packs unchanged)
                     rule.canPickup = !ruleObj.has("can_pickup") || ruleObj.get("can_pickup").getAsBoolean();
+                    // block_magnets defaults to false (magnet gating opt-in per rule)
+                    rule.blockMagnets = ruleObj.has("block_magnets") && ruleObj.get("block_magnets").isJsonPrimitive()
+                            && ruleObj.get("block_magnets").getAsBoolean();
                     // bundle_pickup: explicit value wins; default is dynamic (true when can_pickup is false)
                     rule.bundlePickupExplicit = ruleObj.has("bundle_pickup") && ruleObj.get("bundle_pickup").isJsonPrimitive()
                             ? java.util.Optional.of(ruleObj.get("bundle_pickup").getAsBoolean())
@@ -1002,6 +1005,23 @@ public class StageItemHandler {
     }
 
     /**
+     * First active rule that denies magnet attraction for this item, or {@code null} when
+     * magnets may attract it. Only rules with {@code block_magnets: true} match here.
+     */
+    @Nullable
+    public static StageItemRule findMagnetBlockingRule(Player player, Level level, Item item) {
+        if (item == null || player == null || level == null) {
+            return null;
+        }
+        for (StageItemRule rule : findActiveRules(player, level, item)) {
+            if (rule.blockMagnets) {
+                return rule;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Resolved pickup feedback, or {@code null} when silent.
      * Component (Kube Text) wins; blank string = off; otherwise lang key / literal.
      */
@@ -1342,6 +1362,15 @@ public class StageItemHandler {
          * Default true (legacy packs unchanged).
          */
         public boolean canPickup = true;
+        /**
+         * When true, magnet-style attraction is denied for matching ItemEntities while this
+         * rule is active for the holder player: magnet items/effects must not attract,
+         * teleport or vacuum them (Simple Magnets, Sophisticated Magnet Upgrade, Ender IO
+         * Electromagnet, Draconic Magnet, Artifacts magnetism, AdvancedAE magnet card,
+         * Ars Elemental Linger Magnet). Vanilla walk-over pickup is NOT affected here
+         * (that is {@link #canPickup}). Default false.
+         */
+        public boolean blockMagnets = false;
         /**
          * Explicit {@code bundle_pickup} override (JSON {@code bundle_pickup} / Kube
          * {@code .bundlePickup(...)}). Empty = dynamic default: {@code true} when

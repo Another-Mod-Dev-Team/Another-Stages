@@ -300,6 +300,16 @@ public final class AsConfig {
             .gameRestart()
             .define("mechanical_extruder", true);
 
+    public static final ModConfigSpec.BooleanValue MIXIN_TFMG = BUILDER
+            .comment("Gate Create: The Factory Must Grow machine recipes (coke oven, blast furnace/stove, casting basin, distillation tower, winding machine, vat, polarizer).")
+            .gameRestart()
+            .define("tfmg", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_CREATE_BIG_CANNONS = BUILDER
+            .comment("Gate Create Big Cannons block recipes (cannon drill boring, built-up heating, cannon casting). Melting and munition crafting inherit the Create/vanilla locks.")
+            .gameRestart()
+            .define("create_big_cannons", true);
+
     public static final ModConfigSpec.BooleanValue MIXIN_CLAIM_INTERACT = BUILDER
             .comment("Gate break / place / use / explosions inside stage-locked Library claims.")
             .gameRestart()
@@ -614,6 +624,14 @@ public final class AsConfig {
 
     public static boolean mixinMechanicalExtruder() {
         return loaded(MIXIN_MECHANICAL_EXTRUDER, true);
+    }
+
+    public static boolean mixinTfmg() {
+        return loaded(MIXIN_TFMG, true);
+    }
+
+    public static boolean mixinCreateBigCannons() {
+        return loaded(MIXIN_CREATE_BIG_CANNONS, true);
     }
 
     public static boolean mixinClaimInteract() {

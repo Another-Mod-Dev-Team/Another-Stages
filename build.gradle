@@ -21,11 +21,6 @@ sourceSets.main.resources {
 repositories {
     maven { url = 'https://maven.ftb.dev/releases' }
     maven {
-        name = 'Modrinth'
-        url = 'https://api.modrinth.com/maven'
-        content { includeGroup 'maven.modrinth' }
-    }
-    maven {
         url = 'https://maven.theillusivec4.top/'
         content { includeGroup 'top.theillusivec4.curios' }
     }
@@ -254,28 +249,43 @@ dependencies {
     localRuntime "curse.maven:create-new-age-905861:${create_new_age_file_id}"
     compileOnly "curse.maven:farmers-delight-398521:${farmersdelight_file_id}"
     localRuntime "curse.maven:farmers-delight-398521:${farmersdelight_file_id}"
-    // FD addons: MND Blazier + Expanded Delight Juicer direct mixins (Modrinth maven)
-    compileOnly "maven.modrinth:my-nethers-delight:${mynethersdelight_file_id}"
-    localRuntime "maven.modrinth:my-nethers-delight:${mynethersdelight_file_id}"
-    compileOnly "maven.modrinth:expanded-delight:${expandeddelight_file_id}"
-    localRuntime "maven.modrinth:expanded-delight:${expandeddelight_file_id}"
+    // FD addons: MND Blazier + Expanded Delight Juicer direct mixins (CurseForge via cursemaven)
+    compileOnly "curse.maven:my-nethers-delight-1003673:${mynethersdelight_file_id}"
+    localRuntime "curse.maven:my-nethers-delight-1003673:${mynethersdelight_file_id}"
+    compileOnly "curse.maven:expanded-delight-620770:${expandeddelight_file_id}"
+    localRuntime "curse.maven:expanded-delight-620770:${expandeddelight_file_id}"
     // Ars Additions Enchanting Wixie override mixin
-    compileOnly "maven.modrinth:ars-additions:${ars_additions_file_id}"
-    localRuntime "maven.modrinth:ars-additions:${ars_additions_file_id}"
+    compileOnly "curse.maven:ars-additions-974408:${ars_additions_file_id}"
+    localRuntime "curse.maven:ars-additions-974408:${ars_additions_file_id}"
     // Brewin' And Chewin' Keg mixin
-    compileOnly "maven.modrinth:brewin-and-chewin:${brewinandchewin_file_id}"
-    localRuntime "maven.modrinth:brewin-and-chewin:${brewinandchewin_file_id}"
+    compileOnly "curse.maven:brewin-and-chewin-637808:${brewinandchewin_file_id}"
+    localRuntime "curse.maven:brewin-and-chewin-637808:${brewinandchewin_file_id}"
     // CDG Distillation Tank / Bulk Fermenter / Spout Casting / Wire Cutters / Hammer mixins
-    compileOnly "maven.modrinth:create-diesel-generators:${create_diesel_generators_file_id}"
-    localRuntime "maven.modrinth:create-diesel-generators:${create_diesel_generators_file_id}"
+    compileOnly "curse.maven:create-diesel-generators-869316:${create_diesel_generators_file_id}"
+    localRuntime "curse.maven:create-diesel-generators-869316:${create_diesel_generators_file_id}"
     // Flux Networks in-world dust bonk mixin (CurseForge via cursemaven)
     compileOnly "curse.maven:flux-networks-248020:${fluxnetworks_file_id}"
     localRuntime "curse.maven:flux-networks-248020:${fluxnetworks_file_id}"
     // Create: Mechanical Extruder abstract BE mixin (Mechanicals Lib runtime dep)
-    compileOnly "maven.modrinth:create-mechanical-extruder:${create_mechanical_extruder_file_id}"
-    localRuntime "maven.modrinth:create-mechanical-extruder:${create_mechanical_extruder_file_id}"
-    compileOnly "maven.modrinth:mechanicals-lib:${mechanicals_lib_file_id}"
-    localRuntime "maven.modrinth:mechanicals-lib:${mechanicals_lib_file_id}"
+    compileOnly "curse.maven:create-mechanical-extruder-686100:${create_mechanical_extruder_file_id}"
+    localRuntime "curse.maven:create-mechanical-extruder-686100:${create_mechanical_extruder_file_id}"
+    compileOnly "curse.maven:mechanicals-lib-1253573:${mechanicals_lib_file_id}"
+    localRuntime "curse.maven:mechanicals-lib-1253573:${mechanicals_lib_file_id}"
+    // TFMG Community Edition (community continuation of The Factory Must Grow)
+    compileOnly "curse.maven:tfmg-community-edition-1653026:${tfmg_file_id}"
+    localRuntime "curse.maven:tfmg-community-edition-1653026:${tfmg_file_id}"
+    // Create Big Cannons
+    compileOnly "curse.maven:create-big-cannons-646668:${create_big_cannons_file_id}"
+    localRuntime "curse.maven:create-big-cannons-646668:${create_big_cannons_file_id}"
+    // Magnet gating compat (Simple Magnets + its core lib, Artifacts magnetism, Draconic Evolution magnet)
+    compileOnly "curse.maven:simple-magnets-394140:${simple_magnets_file_id}"
+    localRuntime "curse.maven:simple-magnets-394140:${simple_magnets_file_id}"
+    compileOnly "curse.maven:supermartijn642s-core-lib-454372:${supermartijn642_core_lib_file_id}"
+    localRuntime "curse.maven:supermartijn642s-core-lib-454372:${supermartijn642_core_lib_file_id}"
+    compileOnly "curse.maven:artifacts-312353:${artifacts_cf_file_id}"
+    localRuntime "curse.maven:artifacts-312353:${artifacts_cf_file_id}"
+    compileOnly "curse.maven:draconic-evolution-223565:${draconic_evolution_cf_file_id}"
+    localRuntime "curse.maven:draconic-evolution-223565:${draconic_evolution_cf_file_id}"
     // Slice & Dice runtime needs FD + Kotlin; enable now that FD is a localRuntime
     localRuntime "curse.maven:slice-and-dice-659674:${sliceanddice_file_id}"
     localRuntime "curse.maven:kotlin-for-forge-351264:${kotlinforforge_file_id}"
@@ -292,13 +302,13 @@ dependencies {
     // Magic recipe-lock runtime: Ars Nouveau, Thaumaturge, Neo Vitae, Astral Sorcery
     compileOnly "curse.maven:ars-nouveau-401955:${ars_nouveau_file_id}"
     localRuntime "curse.maven:ars-nouveau-401955:${ars_nouveau_file_id}"
-    // Iron's Spells 'n Spellbooks cast/machine gating (Modrinth maven pins, one below latest)
-    compileOnly "maven.modrinth:irons-spells-n-spellbooks:${irons_spellbooks_version}"
-    localRuntime "maven.modrinth:irons-spells-n-spellbooks:${irons_spellbooks_version}"
-    compileOnly "maven.modrinth:irons-lib:${irons_lib_version}"
-    localRuntime "maven.modrinth:irons-lib:${irons_lib_version}"
-    compileOnly "maven.modrinth:playeranimator:${playeranimator_version}"
-    localRuntime "maven.modrinth:playeranimator:${playeranimator_version}"
+    // Iron's Spells 'n Spellbooks cast/machine gating (CurseForge pins, one below latest)
+    compileOnly "curse.maven:irons-spells-n-spellbooks-855414:${irons_spellbooks_file_id}"
+    localRuntime "curse.maven:irons-spells-n-spellbooks-855414:${irons_spellbooks_file_id}"
+    compileOnly "curse.maven:irons-lib-1492763:${irons_lib_file_id}"
+    localRuntime "curse.maven:irons-lib-1492763:${irons_lib_file_id}"
+    compileOnly "curse.maven:playeranimator-658587:${playeranimator_file_id}"
+    localRuntime "curse.maven:playeranimator-658587:${playeranimator_file_id}"
     compileOnly "curse.maven:ars-elemental-561470:${arselemental_file_id}"
     localRuntime "curse.maven:ars-elemental-561470:${arselemental_file_id}"
     compileOnly "curse.maven:thaumaturge-1628024:${thaumaturge_file_id}"
