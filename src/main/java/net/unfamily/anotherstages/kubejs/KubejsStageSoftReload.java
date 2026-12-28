@@ -6,6 +6,7 @@ import net.neoforged.fml.ModList;
 import net.unfamily.anotherstages.AnotherStages;
 import net.unfamily.anotherstages.config.AsConfig;
 import net.unfamily.iskalib.stage.StageReloadHooks;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Soft-reloads KubeJS {@code server_scripts} before stage datapack reload so
@@ -32,11 +33,20 @@ public final class KubejsStageSoftReload {
      * @return true if KubeJS server scripts were reloaded
      */
     public static boolean softReloadServerScripts(CommandSourceStack source) {
-        if (!ModList.get().isLoaded("kubejs")) {
+        if (source == null) {
             return false;
         }
-        MinecraftServer server = source.getServer();
-        if (server == null) {
+        return softReloadServerScripts(source.getServer());
+    }
+
+    /**
+     * Soft-reload KubeJS server scripts on an integrated/dedicated server
+     * (cold start, vanilla {@code /reload}, datapack reload listener).
+     *
+     * @return true if KubeJS server scripts were reloaded
+     */
+    public static boolean softReloadServerScripts(@Nullable MinecraftServer server) {
+        if (!ModList.get().isLoaded("kubejs") || server == null) {
             return false;
         }
         try {

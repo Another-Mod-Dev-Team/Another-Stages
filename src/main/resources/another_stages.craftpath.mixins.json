@@ -108,7 +108,21 @@
     "arsmagicalegacy.RitualMixin",
     "arsmagicalegacy.DroughtMixin",
     "arsmagicalegacy.LearnSkillPacketMixin",
-    "arsmagicalegacy.InscriptionTableCreateSpellPacketMixin"
+    "arsmagicalegacy.InscriptionTableCreateSpellPacketMixin",
+    "industrialforegoing.TitaniumRecipeUtilMixin",
+    "industrialforegoing.CraftingUtilsMixin",
+    "industrialforegoing.DissolutionChamberTileMixin",
+    "industrialforegoing.FluidExtractorTileMixin",
+    "industrialforegoing.FluidLaserBaseTileMixin",
+    "industrialforegoing.MaterialStoneWorkFactoryTileMixin",
+    "industrialforegoing.OreLaserBaseTileMixin",
+    "industrialforegoing.OreLaserWorkMixin",
+    "industrialforegoing.ResourcefulFurnaceTileMixin",
+    "magnets.MagnetItemMixin",
+    "magnets.MagnetUpgradeWrapperMixin",
+    "magnets.ElectromagnetItemMixin",
+    "magnets.MagnetismMobEffectMixin",
+    "magnets.AaeMagnetHelpersMixin"
   ],
   "client": [
     "arsmagicalegacy.SkillTreeTabRendererMixin"

@@ -117,6 +117,27 @@ public final class AsCompatMixinPlugin implements IMixinConfigPlugin {
         if (lower.contains("advancedae")) {
             return isLoaded("advanced_ae") || isLoaded("advancedae");
         }
+        if (lower.contains(".industrialforegoing.")) {
+            return isLoaded("industrialforegoing");
+        }
+        if (lower.contains(".magnets.")) {
+            // Magnet gating compat — one mod condition per mixin (see mixin/compat/magnets)
+            if (lower.contains("magnetitemmixin")) {
+                return isLoaded("simplemagnets");
+            }
+            if (lower.contains("magnetupgradewrappermixin")) {
+                return isLoaded("sophisticatedcore");
+            }
+            if (lower.contains("electromagnetitemmixin")) {
+                return isLoaded("enderio");
+            }
+            if (lower.contains("magnetismmobeffectmixin")) {
+                return isLoaded("artifacts");
+            }
+            if (lower.contains("aaemagnethelpersmixin")) {
+                return isLoaded("advanced_ae") || isLoaded("advancedae");
+            }
+        }
         return true;
     }
 

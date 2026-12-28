@@ -585,6 +585,9 @@ public class StageItemHandler {
 
                     // can_pickup defaults to true (legacy packs unchanged)
                     rule.canPickup = !ruleObj.has("can_pickup") || ruleObj.get("can_pickup").getAsBoolean();
+                    // block_magnets: deny magnet-style attraction while rule is active. Default false.
+                    rule.blockMagnets = ruleObj.has("block_magnets") && ruleObj.get("block_magnets").isJsonPrimitive()
+                            && ruleObj.get("block_magnets").getAsBoolean();
                     // bundle_pickup: explicit value wins; default is dynamic (true when can_pickup is false)
                     if (ruleObj.has("bundle_pickup") && ruleObj.get("bundle_pickup").isJsonPrimitive()) {
                         rule.bundlePickup = ruleObj.get("bundle_pickup").getAsBoolean();
@@ -1011,6 +1014,22 @@ public class StageItemHandler {
     }
 
     /**
+     * First active rule that denies magnet-style attraction for this item, or {@code null}.
+     */
+    @Nullable
+    public static StageItemRule findMagnetBlockingRule(Player player, Level level, Item item) {
+        if (item == null || player == null || level == null) {
+            return null;
+        }
+        for (StageItemRule rule : findActiveRules(player, level, item)) {
+            if (rule.blockMagnets) {
+                return rule;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Resolved pickup feedback, or {@code null} when silent.
      * Component (Kube Text) wins; blank string = off; otherwise lang key / literal.
      */
@@ -1396,6 +1415,11 @@ public class StageItemHandler {
          * Default true (legacy packs unchanged).
          */
         public boolean canPickup = true;
+        /**
+         * When true, magnet-style attraction of matching ItemEntities is denied while this rule
+         * is active for the holder player. Default false (magnets behave vanilla).
+         */
+        public boolean blockMagnets = false;
         /**
          * When true and the player has an equipped stage_bundle, blocked pickups and drop/delete
          * sweeps for matching items are redirected into the bundle instead of the usual outcome.
