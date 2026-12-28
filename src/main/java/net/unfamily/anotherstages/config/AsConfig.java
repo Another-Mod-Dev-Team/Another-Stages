@@ -150,6 +150,11 @@ public final class AsConfig {
             .gameRestart()
             .define("mekanism", true);
 
+    public static final ModConfigSpec.BooleanValue MIXIN_INDUSTRIALFOREGOING = BUILDER
+            .comment("Gate Industrial Foregoing Dissolution Chamber / Fluid Extractor / Laser Drill / StoneWork Factory / Resourceful Furnace recipes.")
+            .gameRestart()
+            .define("industrialforegoing", true);
+
     public static final ModConfigSpec.BooleanValue MIXIN_INTEGRATEDDYNAMICS = BUILDER
             .comment("Gate Integrated Dynamics / Crafting path coverage.")
             .gameRestart()
@@ -412,6 +417,10 @@ public final class AsConfig {
 
     public static boolean mixinMekanism() {
         return loaded(MIXIN_MEKANISM, true);
+    }
+
+    public static boolean mixinIndustrialForegoing() {
+        return loaded(MIXIN_INDUSTRIALFOREGOING, true);
     }
 
     public static boolean mixinIntegratedDynamics() {

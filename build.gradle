@@ -246,6 +246,11 @@ dependencies {
 
     // Bridge + textures stack (Titanium → Replication; AE2; Fusion CT)
     localRuntime "curse.maven:titanium-287342:${titanium_file_id}"
+    // Titanium recipe lookup gate (Industrial Foregoing machines) — compileOnly for the Mixin AP
+    compileOnly "curse.maven:titanium-287342:${titanium_file_id}"
+    // Industrial Foregoing — stage gate for process machines (26.1.2 build 3.7.5)
+    compileOnly "curse.maven:industrial-foregoing-266515:${industrialforegoing_file_id}"
+    localRuntime "curse.maven:industrial-foregoing-266515:${industrialforegoing_file_id}"
     localRuntime "curse.maven:replication-638351:${replication_file_id}"
     // Iron Furnaces — vanilla smelting path (full support once gated)
     compileOnly "curse.maven:iron-furnaces-237664:${ironfurnaces_file_id}"
@@ -274,9 +279,17 @@ dependencies {
     localRuntime "curse.maven:sophisticated-backpacks-422301:${sophisticatedbackpacks_file_id}"
     compileOnly "curse.maven:sophisticated-storage-619320:${sophisticatedstorage_file_id}"
     localRuntime "curse.maven:sophisticated-storage-619320:${sophisticatedstorage_file_id}"
-    // Flattened EIO + JarJar endercore classes for Mixin AP hierarchy resolution
+    // Ender IO — compileOnly uses libs/enderio-flat (JarJar endercore classes for Mixin AP
+    // hierarchy resolution, not exposed by the full CF jar); runtime uses the full curse.maven jar
     compileOnly files('libs/enderio-flat')
     localRuntime "curse.maven:enderio-64578:${enderio_file_id}"
+    // Magnet mods — magnet stage gating compat
+    compileOnly "curse.maven:simple-magnets-394140:${simple_magnets_file_id}"
+    localRuntime "curse.maven:simple-magnets-394140:${simple_magnets_file_id}"
+    compileOnly "curse.maven:supermartijn642s-core-lib-454372:${supermartijn_core_file_id}"
+    localRuntime "curse.maven:supermartijn642s-core-lib-454372:${supermartijn_core_file_id}"
+    compileOnly "curse.maven:artifacts-312353:${artifacts_file_id}"
+    localRuntime "curse.maven:artifacts-312353:${artifacts_file_id}"
     compileOnly "curse.maven:energized-power-782147:${energizedpower_file_id}"
     localRuntime "curse.maven:energized-power-782147:${energizedpower_file_id}"
     compileOnly "curse.maven:ftb-industrial-contraptions-forge-539097:${ftbic_file_id}"
