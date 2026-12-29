@@ -346,6 +346,34 @@ dependencies {
     localRuntime "curse.maven:ars-magica-legacy-350734:${arsmagicalegacy_file_id}"
     localRuntime "curse.maven:patchouli-306770:${patchouli_file_id}"
 
+    // Tier 3 tech standalone compat
+    compileOnly "curse.maven:nautec-2-1727082:${nautec2_file_id_26}"
+    localRuntime "curse.maven:nautec-2-1727082:${nautec2_file_id_26}"
+    compileOnly "curse.maven:stellaris-1036270:${stellaris_file_id_26}"
+    localRuntime "curse.maven:stellaris-1036270:${stellaris_file_id_26}"
+    compileOnly "curse.maven:potentials-1165185:${potentials_file_id_26}"
+    localRuntime "curse.maven:potentials-1165185:${potentials_file_id_26}"
+    localRuntime "curse.maven:sky-aesthetics-1096636:${sky_aesthetics_file_id_26}"
+    localRuntime "curse.maven:exoconfig-1294777:${exoconfig_file_id_26}"
+    compileOnly "curse.maven:pneumaticcraft-repressurized-281849:${pneumaticcraft_file_id_26}"
+    localRuntime "curse.maven:pneumaticcraft-repressurized-281849:${pneumaticcraft_file_id_26}"
+
+    // Apotheosis / Forbidden & Arcanus / Botania Revived recipe-lock runtime
+    compileOnly "curse.maven:placebo-283644:${placebo_file_id}"
+    compileOnly "curse.maven:apotheosis-313970:${apotheosis_file_id_26}"
+    localRuntime "curse.maven:apotheosis-313970:${apotheosis_file_id_26}"
+    compileOnly "curse.maven:apothic-attributes-898963:${apothic_attributes_file_id_26}"
+    localRuntime "curse.maven:apothic-attributes-898963:${apothic_attributes_file_id_26}"
+    compileOnly "curse.maven:apothic-enchanting-1063926:${apothic_enchanting_file_id_26}"
+    localRuntime "curse.maven:apothic-enchanting-1063926:${apothic_enchanting_file_id_26}"
+    localRuntime "curse.maven:apothic-spawners-986583:${apothic_spawners_file_id_26}"
+    compileOnly "curse.maven:forbidden-arcanus-309858:${forbidden_arcanus_file_id_26}"
+    localRuntime "curse.maven:forbidden-arcanus-309858:${forbidden_arcanus_file_id_26}"
+    compileOnly "curse.maven:valhelsia-core-416935:${valhelsia_core_file_id_26}"
+    localRuntime "curse.maven:valhelsia-core-416935:${valhelsia_core_file_id_26}"
+    compileOnly "curse.maven:botania-1725641:${botania_revived_file_id_26}"
+    localRuntime "curse.maven:botania-1725641:${botania_revived_file_id_26}"
+
     // Soft runtime deps often pulled by Library integrations during local runs
     localRuntime "dev.ftb.mods:ftb-library-neoforge:26.1.2.7"
     localRuntime "dev.ftb.mods:ftb-teams-neoforge:26.1.2.4"

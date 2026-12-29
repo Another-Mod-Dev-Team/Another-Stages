@@ -111,6 +111,27 @@ public final class AsCompatMixinPlugin implements IMixinConfigPlugin {
         if (lower.contains("arsmagicalegacy")) {
             return isLoaded("arsmagicalegacy");
         }
+        if (lower.contains(".nautec.") || lower.contains("compat.nautec")) {
+            return isLoaded("nautec");
+        }
+        if (lower.contains(".stellaris.") || lower.contains("compat.stellaris")) {
+            return isLoaded("stellaris");
+        }
+        if (lower.contains("pneumaticcraft")) {
+            return isLoaded("pneumaticcraft");
+        }
+        if (lower.contains("apothicenchanting") || lower.contains("apothic_enchanting")) {
+            return isLoaded("apothic_enchanting");
+        }
+        if (lower.contains(".apotheosis.") || lower.contains("compat.apotheosis")) {
+            return isLoaded("apotheosis");
+        }
+        if (lower.contains("forbiddenarcanus") || lower.contains("forbidden_arcanus")) {
+            return isLoaded("forbidden_arcanus");
+        }
+        if (lower.contains(".botania.") || lower.contains("compat.botania")) {
+            return isLoaded("botania");
+        }
         if (lower.contains("extendedae") || lower.contains("expatternprovider")) {
             return isLoaded("extendedae") || isLoaded("expatternprovider");
         }

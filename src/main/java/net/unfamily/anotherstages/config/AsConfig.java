@@ -215,6 +215,36 @@ public final class AsConfig {
             .gameRestart()
             .define("arsmagicalegacy", true);
 
+    public static final ModConfigSpec.BooleanValue MIXIN_NAUTEC = BUILDER
+            .comment("Gate NauTec 2 machine recipes (mixer, pressure forge, incubator, mutator, laser matrix, resonance, catalyst, enchanter, augmentation, purification, etching, transformation, colony feeding, combustion additive).")
+            .gameRestart()
+            .define("nautec", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_STELLARIS = BUILDER
+            .comment("Gate Stellaris machine recipes (fuel refinery, electrolyzer, blender, engineering station, vaccine).")
+            .gameRestart()
+            .define("stellaris", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_PNEUMATICCRAFT = BUILDER
+            .comment("Gate PneumaticCraft: Repressurized machine recipes (pressure chamber, assembly, thermo plant, refinery, fluid mixer, heat frame, explosion crafting).")
+            .gameRestart()
+            .define("pneumaticcraft", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_APOTHEOSIS = BUILDER
+            .comment("Gate Apotheosis salvaging, reforging, gem cutting, and Apothic Enchanting infusion.")
+            .gameRestart()
+            .define("apotheosis", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_FORBIDDEN_ARCANUS = BUILDER
+            .comment("Gate Forbidden & Arcanus Clibano melting / alloying, Hephaestus rituals, and Essence Cauldron transforms.")
+            .gameRestart()
+            .define("forbidden_arcanus", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_BOTANIA = BUILDER
+            .comment("Gate Botania Revived process recipes (petal, runic, brewery, mana pool, terra plate, pure daisy, orechid, alfheim, crafty crate, dendric suffuser).")
+            .gameRestart()
+            .define("botania", true);
+
     public static final ModConfigSpec.BooleanValue MIXIN_CLAIM_INTERACT = BUILDER
             .comment("Gate break / place / use / explosions inside stage-locked Library claims.")
             .gameRestart()
@@ -469,6 +499,30 @@ public final class AsConfig {
 
     public static boolean mixinArsMagicaLegacy() {
         return loaded(MIXIN_ARS_MAGICA_LEGACY, true);
+    }
+
+    public static boolean mixinNautec() {
+        return loaded(MIXIN_NAUTEC, true);
+    }
+
+    public static boolean mixinStellaris() {
+        return loaded(MIXIN_STELLARIS, true);
+    }
+
+    public static boolean mixinPneumaticCraft() {
+        return loaded(MIXIN_PNEUMATICCRAFT, true);
+    }
+
+    public static boolean mixinApotheosis() {
+        return loaded(MIXIN_APOTHEOSIS, true);
+    }
+
+    public static boolean mixinForbiddenArcanus() {
+        return loaded(MIXIN_FORBIDDEN_ARCANUS, true);
+    }
+
+    public static boolean mixinBotania() {
+        return loaded(MIXIN_BOTANIA, true);
     }
 
     public static boolean mixinClaimInteract() {
