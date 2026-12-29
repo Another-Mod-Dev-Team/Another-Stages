@@ -200,6 +200,38 @@ public final class StageRecipeRvHelper {
         if (astralId != null) {
             return astralId;
         }
+        ResourceLocation adAstraId = adAstraRecipeIdSoft(recipe);
+        if (adAstraId != null) {
+            return adAstraId;
+        }
+        ResourceLocation nautecId = nautecRecipeIdSoft(recipe);
+        if (nautecId != null) {
+            return nautecId;
+        }
+        ResourceLocation stellarisId = stellarisRecipeIdSoft(recipe);
+        if (stellarisId != null) {
+            return stellarisId;
+        }
+        ResourceLocation pneumaticId = pneumaticCraftRecipeIdSoft(recipe);
+        if (pneumaticId != null) {
+            return pneumaticId;
+        }
+        ResourceLocation apotheosisId = apotheosisRecipeIdSoft(recipe);
+        if (apotheosisId != null) {
+            return apotheosisId;
+        }
+        ResourceLocation forbiddenId = forbiddenArcanusRecipeIdSoft(recipe);
+        if (forbiddenId != null) {
+            return forbiddenId;
+        }
+        ResourceLocation botaniaId = botaniaRecipeIdSoft(recipe);
+        if (botaniaId != null) {
+            return botaniaId;
+        }
+        ResourceLocation aaId = actuallyAdditionsRecipeIdSoft(recipe);
+        if (aaId != null) {
+            return aaId;
+        }
         return advAeReactionIdSoft(recipe);
     }
 
@@ -318,6 +350,38 @@ public final class StageRecipeRvHelper {
         RecipeHolder<?> astralHolder = astralHolderSoft(recipe);
         if (astralHolder != null) {
             return astralHolder;
+        }
+        RecipeHolder<?> adAstraHolder = adAstraHolderSoft(recipe);
+        if (adAstraHolder != null) {
+            return adAstraHolder;
+        }
+        RecipeHolder<?> nautecHolder = nautecHolderSoft(recipe);
+        if (nautecHolder != null) {
+            return nautecHolder;
+        }
+        RecipeHolder<?> stellarisHolder = stellarisHolderSoft(recipe);
+        if (stellarisHolder != null) {
+            return stellarisHolder;
+        }
+        RecipeHolder<?> pneumaticHolder = pneumaticCraftHolderSoft(recipe);
+        if (pneumaticHolder != null) {
+            return pneumaticHolder;
+        }
+        RecipeHolder<?> apotheosisHolder = apotheosisHolderSoft(recipe);
+        if (apotheosisHolder != null) {
+            return apotheosisHolder;
+        }
+        RecipeHolder<?> forbiddenHolder = forbiddenArcanusHolderSoft(recipe);
+        if (forbiddenHolder != null) {
+            return forbiddenHolder;
+        }
+        RecipeHolder<?> botaniaHolder = botaniaHolderSoft(recipe);
+        if (botaniaHolder != null) {
+            return botaniaHolder;
+        }
+        RecipeHolder<?> aaHolder = actuallyAdditionsHolderSoft(recipe);
+        if (aaHolder != null) {
+            return aaHolder;
         }
         if (recipeId == null) {
             return null;
@@ -506,6 +570,264 @@ public final class StageRecipeRvHelper {
         }
         try {
             Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.astralsorcery.AstralSorceryRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * Ad Astra JEI registers bare recipe values. Soft-reflective so Ad Astra absence
+     * does not break class load.
+     */
+    @Nullable
+    private static ResourceLocation adAstraRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("earth.terrarium.adastra.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.adastra.AdAstraRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> adAstraHolderSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("earth.terrarium.adastra.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.adastra.AdAstraRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    private static boolean isNautecRecipeClass(@Nullable Object recipe) {
+        if (recipe == null) {
+            return false;
+        }
+        String name = recipe.getClass().getName();
+        return name.startsWith("com.breakinblocks.nautec.") || name.startsWith("com.portingdeadmods.nautec.");
+    }
+
+    /**
+     * NauTec 2 / original NauTec JEI registers bare recipe values. Soft-reflective
+     * so NauTec absence does not break class load.
+     */
+    @Nullable
+    private static ResourceLocation nautecRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !isNautecRecipeClass(recipe)) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.nautec.NautecRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> nautecHolderSoft(@Nullable Object recipe) {
+        if (recipe == null || !isNautecRecipeClass(recipe)) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.nautec.NautecRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * Stellaris JEI registers bare recipe values. Soft-reflective so Stellaris absence
+     * does not break class load.
+     */
+    @Nullable
+    private static ResourceLocation stellarisRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("com.st0x0ef.stellaris.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.stellaris.StellarisRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> stellarisHolderSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("com.st0x0ef.stellaris.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.stellaris.StellarisRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * PneumaticCraft JEI registers bare recipe values. Soft-reflective so PNC
+     * absence does not break class load.
+     */
+    @Nullable
+    private static ResourceLocation pneumaticCraftRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("me.desht.pneumaticcraft.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.pneumaticcraft.PneumaticCraftRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> pneumaticCraftHolderSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("me.desht.pneumaticcraft.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.pneumaticcraft.PneumaticCraftRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static ResourceLocation apotheosisRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null) {
+            return null;
+        }
+        String name = recipe.getClass().getName();
+        if (!name.startsWith("dev.shadowsoffire.apotheosis.")
+                && !name.startsWith("dev.shadowsoffire.apothic_enchanting.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.apotheosis.ApotheosisRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> apotheosisHolderSoft(@Nullable Object recipe) {
+        if (recipe == null) {
+            return null;
+        }
+        String name = recipe.getClass().getName();
+        if (!name.startsWith("dev.shadowsoffire.apotheosis.")
+                && !name.startsWith("dev.shadowsoffire.apothic_enchanting.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.apotheosis.ApotheosisRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static ResourceLocation forbiddenArcanusRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("com.stal111.forbidden_arcanus.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.forbiddenarcanus.ForbiddenArcanusRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> forbiddenArcanusHolderSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("com.stal111.forbidden_arcanus.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.forbiddenarcanus.ForbiddenArcanusRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static ResourceLocation botaniaRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("velrondevs.botania.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.botania.BotaniaRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> botaniaHolderSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("velrondevs.botania.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.botania.BotaniaRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static ResourceLocation actuallyAdditionsRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("de.ellpeck.actuallyadditions.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.actuallyadditions.ActuallyAdditionsRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> actuallyAdditionsHolderSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("de.ellpeck.actuallyadditions.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.actuallyadditions.ActuallyAdditionsRecipeIds");
             Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
             return holder instanceof RecipeHolder<?> rh ? rh : null;
         } catch (ReflectiveOperationException | LinkageError ignored) {

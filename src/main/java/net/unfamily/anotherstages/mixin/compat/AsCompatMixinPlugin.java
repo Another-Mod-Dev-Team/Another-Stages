@@ -130,6 +130,36 @@ public final class AsCompatMixinPlugin implements IMixinConfigPlugin {
         if (lower.contains("createbigcannons")) {
             return isLoaded("createbigcannons") && isLoaded("create");
         }
+        if (lower.contains("draconicevolution")) {
+            return isLoaded("draconicevolution");
+        }
+        if (lower.contains("adastra") || lower.contains("ad_astra")) {
+            return isLoaded("ad_astra");
+        }
+        if (lower.contains(".nautec.") || lower.contains("compat.nautec")) {
+            return isLoaded("nautec");
+        }
+        if (lower.contains(".stellaris.") || lower.contains("compat.stellaris")) {
+            return isLoaded("stellaris");
+        }
+        if (lower.contains("pneumaticcraft")) {
+            return isLoaded("pneumaticcraft");
+        }
+        if (lower.contains("apothicenchanting") || lower.contains("apothic_enchanting")) {
+            return isLoaded("apothic_enchanting");
+        }
+        if (lower.contains(".apotheosis.") || lower.contains("compat.apotheosis")) {
+            return isLoaded("apotheosis");
+        }
+        if (lower.contains("forbiddenarcanus") || lower.contains("forbidden_arcanus")) {
+            return isLoaded("forbidden_arcanus");
+        }
+        if (lower.contains(".botania.") || lower.contains("compat.botania")) {
+            return isLoaded("botania");
+        }
+        if (lower.contains("actuallyadditions") || lower.contains("actually_additions")) {
+            return isLoaded("actuallyadditions");
+        }
         if (lower.contains(".powah.") || lower.contains("compat.powah")) {
             return isLoaded("powah");
         }

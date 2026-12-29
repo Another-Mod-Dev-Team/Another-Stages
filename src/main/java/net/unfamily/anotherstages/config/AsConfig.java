@@ -310,6 +310,51 @@ public final class AsConfig {
             .gameRestart()
             .define("create_big_cannons", true);
 
+    public static final ModConfigSpec.BooleanValue MIXIN_DRACONIC_EVOLUTION = BUILDER
+            .comment("Gate Draconic Evolution Fusion Crafting recipes (core never starts a locked fusion craft).")
+            .gameRestart()
+            .define("draconic_evolution", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_AD_ASTRA = BUILDER
+            .comment("Gate Ad Astra machine recipes (compressor, oxygen loader, fuel refinery, cryo freezer, NASA workbench, etrionic blast furnace).")
+            .gameRestart()
+            .define("ad_astra", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_NAUTEC = BUILDER
+            .comment("Gate NauTec 2 and original NauTec machine recipes (mixer, incubator, mutator, catalyst, augmentation, etching, transformation, plus Nautec 2 pressure forge / laser matrix / resonance / enchanter / purification / colony feeding / combustion additive).")
+            .gameRestart()
+            .define("nautec", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_STELLARIS = BUILDER
+            .comment("Gate Stellaris machine recipes (fuel refinery, water separator, rocket station).")
+            .gameRestart()
+            .define("stellaris", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_PNEUMATICCRAFT = BUILDER
+            .comment("Gate PneumaticCraft: Repressurized machine recipes (pressure chamber, assembly, thermo plant, refinery, fluid mixer, heat frame, explosion crafting).")
+            .gameRestart()
+            .define("pneumaticcraft", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_APOTHEOSIS = BUILDER
+            .comment("Gate Apotheosis salvaging, reforging, gem cutting, and Apothic Enchanting infusion.")
+            .gameRestart()
+            .define("apotheosis", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_FORBIDDEN_ARCANUS = BUILDER
+            .comment("Gate Forbidden & Arcanus Clibano combustion and Hephaestus rituals.")
+            .gameRestart()
+            .define("forbidden_arcanus", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_BOTANIA = BUILDER
+            .comment("Gate Botania Revived process recipes (petal, runic, brewery, mana pool, terra plate, pure daisy, orechid, alfheim, crafty crate, dendric suffuser).")
+            .gameRestart()
+            .define("botania", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_ACTUALLY_ADDITIONS = BUILDER
+            .comment("Gate Actually Additions crusher, empowerer, fermenting barrel, canola press, coffee machine, and atomic reconstructor lenses.")
+            .gameRestart()
+            .define("actuallyadditions", true);
+
     public static final ModConfigSpec.BooleanValue MIXIN_CLAIM_INTERACT = BUILDER
             .comment("Gate break / place / use / explosions inside stage-locked Library claims.")
             .gameRestart()
@@ -632,6 +677,42 @@ public final class AsConfig {
 
     public static boolean mixinCreateBigCannons() {
         return loaded(MIXIN_CREATE_BIG_CANNONS, true);
+    }
+
+    public static boolean mixinDraconicEvolution() {
+        return loaded(MIXIN_DRACONIC_EVOLUTION, true);
+    }
+
+    public static boolean mixinAdAstra() {
+        return loaded(MIXIN_AD_ASTRA, true);
+    }
+
+    public static boolean mixinNautec() {
+        return loaded(MIXIN_NAUTEC, true);
+    }
+
+    public static boolean mixinStellaris() {
+        return loaded(MIXIN_STELLARIS, true);
+    }
+
+    public static boolean mixinPneumaticCraft() {
+        return loaded(MIXIN_PNEUMATICCRAFT, true);
+    }
+
+    public static boolean mixinApotheosis() {
+        return loaded(MIXIN_APOTHEOSIS, true);
+    }
+
+    public static boolean mixinForbiddenArcanus() {
+        return loaded(MIXIN_FORBIDDEN_ARCANUS, true);
+    }
+
+    public static boolean mixinBotania() {
+        return loaded(MIXIN_BOTANIA, true);
+    }
+
+    public static boolean mixinActuallyAdditions() {
+        return loaded(MIXIN_ACTUALLY_ADDITIONS, true);
     }
 
     public static boolean mixinClaimInteract() {

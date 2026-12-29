@@ -277,6 +277,47 @@ dependencies {
     // Create Big Cannons
     compileOnly "curse.maven:create-big-cannons-646668:${create_big_cannons_file_id}"
     localRuntime "curse.maven:create-big-cannons-646668:${create_big_cannons_file_id}"
+    // Tier 3 tech standalone compat
+    compileOnly "curse.maven:ad-astra-635042:${ad_astra_file_id}"
+    localRuntime "curse.maven:ad-astra-635042:${ad_astra_file_id}"
+    // Ad Astra compile hierarchy (Mixin AP): Resourceful Lib + Common Storage Lib
+    compileOnly "curse.maven:resourceful-lib-570073:${resourceful_lib_file_id}"
+    localRuntime "curse.maven:resourceful-lib-570073:${resourceful_lib_file_id}"
+    compileOnly "curse.maven:resourceful-config-714059:${resourceful_config_file_id}"
+    localRuntime "curse.maven:resourceful-config-714059:${resourceful_config_file_id}"
+    compileOnly "curse.maven:common-storage-lib-1028211:${common_storage_lib_file_id}"
+    localRuntime "curse.maven:common-storage-lib-1028211:${common_storage_lib_file_id}"
+    compileOnly "curse.maven:nautec-2-1727082:${nautec2_file_id_121}"
+    localRuntime "curse.maven:nautec-2-1727082:${nautec2_file_id_121}"
+    // Original NauTec (CF 1107394) shares mod id `nautec` with Nautec 2 and cannot
+    // be a localRuntime alongside it. compileOnly so original-NauTec mixins compile.
+    compileOnly "curse.maven:nautec-1107394:${nautec_file_id}"
+    compileOnly "curse.maven:stellaris-1036270:${stellaris_file_id_121}"
+    localRuntime "curse.maven:stellaris-1036270:${stellaris_file_id_121}"
+    // Stellaris compile hierarchy (Mixin AP) + runtime
+    compileOnly "curse.maven:potentials-1165185:${potentials_file_id_121}"
+    localRuntime "curse.maven:potentials-1165185:${potentials_file_id_121}"
+    localRuntime "curse.maven:sky-aesthetics-1096636:${sky_aesthetics_file_id_121}"
+    compileOnly "curse.maven:pneumaticcraft-repressurized-281849:${pneumaticcraft_file_id_121}"
+    localRuntime "curse.maven:pneumaticcraft-repressurized-281849:${pneumaticcraft_file_id_121}"
+
+    // Apotheosis / Forbidden & Arcanus / Botania Revived / Actually Additions recipe-lock runtime
+    compileOnly "curse.maven:placebo-283644:${placebo_file_id}"
+    compileOnly "curse.maven:apotheosis-313970:${apotheosis_file_id_121}"
+    localRuntime "curse.maven:apotheosis-313970:${apotheosis_file_id_121}"
+    compileOnly "curse.maven:apothic-attributes-898963:${apothic_attributes_file_id_121}"
+    localRuntime "curse.maven:apothic-attributes-898963:${apothic_attributes_file_id_121}"
+    compileOnly "curse.maven:apothic-enchanting-1063926:${apothic_enchanting_file_id_121}"
+    localRuntime "curse.maven:apothic-enchanting-1063926:${apothic_enchanting_file_id_121}"
+    localRuntime "curse.maven:apothic-spawners-986583:${apothic_spawners_file_id_121}"
+    compileOnly "curse.maven:forbidden-arcanus-309858:${forbidden_arcanus_file_id_121}"
+    localRuntime "curse.maven:forbidden-arcanus-309858:${forbidden_arcanus_file_id_121}"
+    compileOnly "curse.maven:valhelsia-core-416935:${valhelsia_core_file_id_121}"
+    localRuntime "curse.maven:valhelsia-core-416935:${valhelsia_core_file_id_121}"
+    compileOnly "curse.maven:botania-1725641:${botania_revived_file_id_121}"
+    localRuntime "curse.maven:botania-1725641:${botania_revived_file_id_121}"
+    compileOnly "curse.maven:actually-additions-228404:${actuallyadditions_file_id_121}"
+    localRuntime "curse.maven:actually-additions-228404:${actuallyadditions_file_id_121}"
     // Magnet gating compat (Simple Magnets + its core lib, Artifacts magnetism, Draconic Evolution magnet)
     compileOnly "curse.maven:simple-magnets-394140:${simple_magnets_file_id}"
     localRuntime "curse.maven:simple-magnets-394140:${simple_magnets_file_id}"
@@ -286,6 +327,9 @@ dependencies {
     localRuntime "curse.maven:artifacts-312353:${artifacts_cf_file_id}"
     compileOnly "curse.maven:draconic-evolution-223565:${draconic_evolution_cf_file_id}"
     localRuntime "curse.maven:draconic-evolution-223565:${draconic_evolution_cf_file_id}"
+    // Brandon's Core — DE library tile base (needed for the Mixin AP to resolve TileFusionCraftingCore hierarchy)
+    compileOnly "curse.maven:brandons-core-231382:7130990"
+    localRuntime "curse.maven:brandons-core-231382:7130990"
     // Slice & Dice runtime needs FD + Kotlin; enable now that FD is a localRuntime
     localRuntime "curse.maven:slice-and-dice-659674:${sliceanddice_file_id}"
     localRuntime "curse.maven:kotlin-for-forge-351264:${kotlinforforge_file_id}"
