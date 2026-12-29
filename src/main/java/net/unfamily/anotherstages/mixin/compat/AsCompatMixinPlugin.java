@@ -132,6 +132,12 @@ public final class AsCompatMixinPlugin implements IMixinConfigPlugin {
         if (lower.contains(".botania.") || lower.contains("compat.botania")) {
             return isLoaded("botania");
         }
+        if (lower.contains("justdynathings") || lower.contains("just_dyna")) {
+            return isLoaded("justdynathings");
+        }
+        if (lower.contains("justdirethings") || lower.contains("just_dire")) {
+            return isLoaded("justdirethings");
+        }
         if (lower.contains("extendedae") || lower.contains("expatternprovider")) {
             return isLoaded("extendedae") || isLoaded("expatternprovider");
         }

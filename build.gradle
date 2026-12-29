@@ -374,6 +374,17 @@ dependencies {
     compileOnly "curse.maven:botania-1725641:${botania_revived_file_id_26}"
     localRuntime "curse.maven:botania-1725641:${botania_revived_file_id_26}"
 
+    // Mystical Agradditions inherits MA machines; runtime so the addon can load
+    localRuntime "curse.maven:mystical-agradditions-256247:${mysticalagradditions_file_id_26}"
+
+    // Just Dire Things / Just Dyna Things recipe-lock runtime
+    compileOnly "curse.maven:just-dire-things-1002348:${justdirethings_file_id_26}"
+    localRuntime "curse.maven:just-dire-things-1002348:${justdirethings_file_id_26}"
+    compileOnly "curse.maven:just-dyna-things-1189855:${justdynathings_file_id_26}"
+    localRuntime "curse.maven:just-dyna-things-1189855:${justdynathings_file_id_26}"
+    compileOnly "curse.maven:cakesticklib-1516173:${cakesticklib_file_id_26}"
+    localRuntime "curse.maven:cakesticklib-1516173:${cakesticklib_file_id_26}"
+
     // Soft runtime deps often pulled by Library integrations during local runs
     localRuntime "dev.ftb.mods:ftb-library-neoforge:26.1.2.7"
     localRuntime "dev.ftb.mods:ftb-teams-neoforge:26.1.2.4"

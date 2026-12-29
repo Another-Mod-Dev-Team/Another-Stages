@@ -216,6 +216,14 @@ public final class StageRecipeRvHelper {
         if (botaniaId != null) {
             return botaniaId;
         }
+        Identifier jdtId = justDireThingsRecipeIdSoft(recipe);
+        if (jdtId != null) {
+            return jdtId;
+        }
+        Identifier dynaId = justDynaThingsRecipeIdSoft(recipe);
+        if (dynaId != null) {
+            return dynaId;
+        }
         return null;
     }
 
@@ -263,6 +271,14 @@ public final class StageRecipeRvHelper {
         RecipeHolder<?> botaniaHolder = botaniaHolderSoft(recipe);
         if (botaniaHolder != null) {
             return botaniaHolder;
+        }
+        RecipeHolder<?> jdtHolder = justDireThingsHolderSoft(recipe);
+        if (jdtHolder != null) {
+            return jdtHolder;
+        }
+        RecipeHolder<?> dynaHolder = justDynaThingsHolderSoft(recipe);
+        if (dynaHolder != null) {
+            return dynaHolder;
         }
         if (recipeId == null) {
             return null;
@@ -532,6 +548,64 @@ public final class StageRecipeRvHelper {
         }
         try {
             Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.botania.BotaniaRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class, net.minecraft.world.level.Level.class)
+                    .invoke(null, recipe, null);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static Identifier justDireThingsRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("com.direwolf20.justdirethings.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.justdirethings.JustDireThingsRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof Identifier identifier ? identifier : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> justDireThingsHolderSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("com.direwolf20.justdirethings.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.justdirethings.JustDireThingsRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class, net.minecraft.world.level.Level.class)
+                    .invoke(null, recipe, null);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static Identifier justDynaThingsRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("com.devdyna.justdynathings.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.justdynathings.JustDynaThingsRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof Identifier identifier ? identifier : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> justDynaThingsHolderSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("com.devdyna.justdynathings.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.justdynathings.JustDynaThingsRecipeIds");
             Object holder = helper.getMethod("holderOf", Object.class, net.minecraft.world.level.Level.class)
                     .invoke(null, recipe, null);
             return holder instanceof RecipeHolder<?> rh ? rh : null;

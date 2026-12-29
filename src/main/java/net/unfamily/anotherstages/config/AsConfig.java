@@ -245,6 +245,16 @@ public final class AsConfig {
             .gameRestart()
             .define("botania", true);
 
+    public static final ModConfigSpec.BooleanValue MIXIN_JUSTDIRETHINGS = BUILDER
+            .comment("Gate Just Dire Things goo spread and fluid drop conversions.")
+            .gameRestart()
+            .define("justdirethings", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_JUSTDYNATHINGS = BUILDER
+            .comment("Gate Just Dyna Things fluid mixer, repair anvils, and paradox infusion.")
+            .gameRestart()
+            .define("justdynathings", true);
+
     public static final ModConfigSpec.BooleanValue MIXIN_CLAIM_INTERACT = BUILDER
             .comment("Gate break / place / use / explosions inside stage-locked Library claims.")
             .gameRestart()
@@ -523,6 +533,14 @@ public final class AsConfig {
 
     public static boolean mixinBotania() {
         return loaded(MIXIN_BOTANIA, true);
+    }
+
+    public static boolean mixinJustDireThings() {
+        return loaded(MIXIN_JUSTDIRETHINGS, true);
+    }
+
+    public static boolean mixinJustDynaThings() {
+        return loaded(MIXIN_JUSTDYNATHINGS, true);
     }
 
     public static boolean mixinClaimInteract() {
