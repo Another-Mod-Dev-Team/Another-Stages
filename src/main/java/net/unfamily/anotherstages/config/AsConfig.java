@@ -355,6 +355,21 @@ public final class AsConfig {
             .gameRestart()
             .define("actuallyadditions", true);
 
+    public static final ModConfigSpec.BooleanValue MIXIN_JUSTDIRETHINGS = BUILDER
+            .comment("Gate Just Dire Things goo spread and fluid drop conversions.")
+            .gameRestart()
+            .define("justdirethings", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_JUSTDYNATHINGS = BUILDER
+            .comment("Gate Just Dyna Things paradox mixer and reforger.")
+            .gameRestart()
+            .define("justdynathings", true);
+
+    public static final ModConfigSpec.BooleanValue MIXIN_ARS_TECHNICA = BUILDER
+            .comment("Gate Ars Technica spell glyphs that execute Create processing recipes in-world.")
+            .gameRestart()
+            .define("ars_technica", true);
+
     public static final ModConfigSpec.BooleanValue MIXIN_CLAIM_INTERACT = BUILDER
             .comment("Gate break / place / use / explosions inside stage-locked Library claims.")
             .gameRestart()
@@ -713,6 +728,18 @@ public final class AsConfig {
 
     public static boolean mixinActuallyAdditions() {
         return loaded(MIXIN_ACTUALLY_ADDITIONS, true);
+    }
+
+    public static boolean mixinJustDireThings() {
+        return loaded(MIXIN_JUSTDIRETHINGS, true);
+    }
+
+    public static boolean mixinJustDynaThings() {
+        return loaded(MIXIN_JUSTDYNATHINGS, true);
+    }
+
+    public static boolean mixinArsTechnica() {
+        return loaded(MIXIN_ARS_TECHNICA, true);
     }
 
     public static boolean mixinClaimInteract() {

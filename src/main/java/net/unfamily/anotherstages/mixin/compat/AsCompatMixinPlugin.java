@@ -160,6 +160,15 @@ public final class AsCompatMixinPlugin implements IMixinConfigPlugin {
         if (lower.contains("actuallyadditions") || lower.contains("actually_additions")) {
             return isLoaded("actuallyadditions");
         }
+        if (lower.contains("justdynathings") || lower.contains("just_dyna")) {
+            return isLoaded("justdynathings");
+        }
+        if (lower.contains("justdirethings") || lower.contains("just_dire")) {
+            return isLoaded("justdirethings");
+        }
+        if (lower.contains("arstechnica") || lower.contains("ars_technica")) {
+            return isLoaded("ars_technica");
+        }
         if (lower.contains(".powah.") || lower.contains("compat.powah")) {
             return isLoaded("powah");
         }

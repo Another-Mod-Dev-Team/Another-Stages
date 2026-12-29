@@ -318,6 +318,17 @@ dependencies {
     localRuntime "curse.maven:botania-1725641:${botania_revived_file_id_121}"
     compileOnly "curse.maven:actually-additions-228404:${actuallyadditions_file_id_121}"
     localRuntime "curse.maven:actually-additions-228404:${actuallyadditions_file_id_121}"
+
+    // Mystical Agradditions inherits MA machines; runtime so the addon can load
+    localRuntime "curse.maven:mystical-agradditions-256247:${mysticalagradditions_file_id_121}"
+
+    // Just Dire Things / Just Dyna Things / Ars Technica recipe-lock runtime
+    compileOnly "curse.maven:just-dire-things-1002348:${justdirethings_file_id_121}"
+    localRuntime "curse.maven:just-dire-things-1002348:${justdirethings_file_id_121}"
+    compileOnly "curse.maven:just-dyna-things-1189855:${justdynathings_file_id_121}"
+    localRuntime "curse.maven:just-dyna-things-1189855:${justdynathings_file_id_121}"
+    compileOnly "curse.maven:ars-technica-1096161:${ars_technica_file_id_121}"
+    localRuntime "curse.maven:ars-technica-1096161:${ars_technica_file_id_121}"
     // Magnet gating compat (Simple Magnets + its core lib, Artifacts magnetism, Draconic Evolution magnet)
     compileOnly "curse.maven:simple-magnets-394140:${simple_magnets_file_id}"
     localRuntime "curse.maven:simple-magnets-394140:${simple_magnets_file_id}"

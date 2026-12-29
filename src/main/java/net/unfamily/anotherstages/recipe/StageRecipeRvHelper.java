@@ -232,6 +232,14 @@ public final class StageRecipeRvHelper {
         if (aaId != null) {
             return aaId;
         }
+        ResourceLocation jdtId = justDireThingsRecipeIdSoft(recipe);
+        if (jdtId != null) {
+            return jdtId;
+        }
+        ResourceLocation dynaId = justDynaThingsRecipeIdSoft(recipe);
+        if (dynaId != null) {
+            return dynaId;
+        }
         return advAeReactionIdSoft(recipe);
     }
 
@@ -382,6 +390,14 @@ public final class StageRecipeRvHelper {
         RecipeHolder<?> aaHolder = actuallyAdditionsHolderSoft(recipe);
         if (aaHolder != null) {
             return aaHolder;
+        }
+        RecipeHolder<?> jdtHolder = justDireThingsHolderSoft(recipe);
+        if (jdtHolder != null) {
+            return jdtHolder;
+        }
+        RecipeHolder<?> dynaHolder = justDynaThingsHolderSoft(recipe);
+        if (dynaHolder != null) {
+            return dynaHolder;
         }
         if (recipeId == null) {
             return null;
@@ -800,6 +816,62 @@ public final class StageRecipeRvHelper {
         }
         try {
             Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.botania.BotaniaRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static ResourceLocation justDireThingsRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("com.direwolf20.justdirethings.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.justdirethings.JustDireThingsRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> justDireThingsHolderSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("com.direwolf20.justdirethings.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.justdirethings.JustDireThingsRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static ResourceLocation justDynaThingsRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("com.devdyna.justdynathings.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.justdynathings.JustDynaThingsRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> justDynaThingsHolderSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("com.devdyna.justdynathings.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.justdynathings.JustDynaThingsRecipeIds");
             Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
             return holder instanceof RecipeHolder<?> rh ? rh : null;
         } catch (ReflectiveOperationException | LinkageError ignored) {
