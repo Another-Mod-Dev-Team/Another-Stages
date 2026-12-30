@@ -18,9 +18,6 @@ public abstract class CraftingTerminalMenuMixin {
     @Shadow(remap = false)
     private ResultContainer craftResult;
 
-    @Shadow(remap = false)
-    protected Inventory pinv;
-
     @WrapMethod(method = "onCraftMatrixChanged", remap = false)
     private void anotherStages$gateTomCraft(Operation<Void> original) {
         original.call();
@@ -28,6 +25,7 @@ public abstract class CraftingTerminalMenuMixin {
             return;
         }
         RecipeHolder<?> used = craftResult.getRecipeUsed();
+        Inventory pinv = ((StorageTerminalMenuAccessor) this).anotherStages$getPinv();
         Player player = pinv != null ? pinv.player : null;
         if (used != null
                 && player != null

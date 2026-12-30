@@ -7,7 +7,7 @@ import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.machine.TileEntityFormulaicAssemblicator;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.unfamily.anotherstages.config.AsConfig;
 import net.unfamily.anotherstages.recipe.RecipeStageGate;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,6 +18,7 @@ import java.util.UUID;
 /**
  * Mekanism Formulaic Assemblicator: block craft start when formula recipe is stage-locked.
  * Only shadows {@code formula} (declared on target) — no parent {@code @Shadow} (breaks apply).
+ * {@code doSingleCraft} and {@code craftSingle} take no {@code Level}; the tile level is used.
  */
 @Mixin(value = TileEntityFormulaicAssemblicator.class, remap = false)
 public abstract class TileEntityFormulaicAssemblicatorMixin {
@@ -25,22 +26,22 @@ public abstract class TileEntityFormulaicAssemblicatorMixin {
     public RecipeFormula formula;
 
     @WrapMethod(method = "doSingleCraft", remap = false)
-    private boolean anotherStages$gateDoSingleCraft(Level level, Operation<Boolean> original) {
-        if (AsConfig.mixinMekanism() && isFormulaBlocked(level)) {
+    private boolean anotherStages$gateDoSingleCraft(Operation<Boolean> original) {
+        if (AsConfig.mixinMekanism() && isFormulaBlocked()) {
             return false;
         }
-        return original.call(level);
+        return original.call();
     }
 
     @WrapMethod(method = "craftSingle", remap = false)
-    private boolean anotherStages$gateCraftSingle(Level level, Operation<Boolean> original) {
-        if (AsConfig.mixinMekanism() && isFormulaBlocked(level)) {
+    private boolean anotherStages$gateCraftSingle(Operation<Boolean> original) {
+        if (AsConfig.mixinMekanism() && isFormulaBlocked()) {
             return false;
         }
-        return original.call(level);
+        return original.call();
     }
 
-    private boolean isFormulaBlocked(Level level) {
+    private boolean isFormulaBlocked() {
         if (formula == null || !formula.valid()) {
             return false;
         }
@@ -49,6 +50,7 @@ public abstract class TileEntityFormulaicAssemblicatorMixin {
             return false;
         }
         UUID owner = ((TileEntityMekanism) (Object) this).getOwnerUUID();
-        return RecipeStageGate.isBlockedForOwner(holder.id(), owner, level);
+        return RecipeStageGate.isBlockedForOwner(
+                holder.id(), owner, ((BlockEntity) (Object) this).getLevel());
     }
 }

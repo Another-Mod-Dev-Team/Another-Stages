@@ -410,12 +410,13 @@ dependencies {
         localRuntime "curse.maven:mezzconfig-1689768:10413302"
     } else if (itemListMod == 'rei') {
         localRuntime "curse.maven:roughly-enough-items-310111:${rei_curse_file}"
-        localRuntime "curse.maven:architectury-api-419699:${architectury_curse_file}"
         localRuntime "curse.maven:cloth-config-348521:${cloth_config_curse_file}"
     } else if (itemListMod == 'emi') {
         // Predisposed — enable when a usable 26.1.2 EMI artifact exists
         localRuntime "curse.maven:${emi_mod_maven}:${emi_file_id}"
     }
+    // Architectury API is required unconditionally at runtime by Potentials & Stellaris (not just REI)
+    localRuntime "curse.maven:architectury-api-419699:${architectury_curse_file}"
     // itemListMod == 'none' → compileOnly only
 
     // Fast* + Placebo + Polymorph — localRuntime for recipe-gate testing (crafting / furnace / conflicts).
