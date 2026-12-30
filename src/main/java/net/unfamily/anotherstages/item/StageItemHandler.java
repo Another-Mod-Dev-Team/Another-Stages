@@ -4,10 +4,12 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -53,6 +55,16 @@ public class StageItemHandler {
     private static final Map<String, StageItemRestriction> DATAPACK_ITEM_RESTRICTIONS = new HashMap<>();
     /** Restrictions registered from KubeJS scripts (cleared on script reload only). */
     private static final Map<String, StageItemRestriction> SCRIPT_ITEM_RESTRICTIONS = new HashMap<>();
+    /** Exact item-id index; tag / mod / regex rules live in {@link #BROAD_RULES}. */
+    private static final Map<Identifier, List<StageItemRule>> BY_ITEM = new HashMap<>();
+    private static final List<StageItemRule> BROAD_RULES = new ArrayList<>();
+    /** Load-order snapshot used to keep tooltip / RV rule order identical to a full scan. */
+    private static final List<StageItemRule> ORDERED_RULES = new ArrayList<>();
+    /** Rules that can eject inventory / armor / curios; rebuilt with the matcher index. */
+    private static final List<StageItemRule> INVENTORY_RULES = new ArrayList<>();
+    private static int ITEM_RULE_REVISION;
+    private static boolean ANY_HIDE_ITEM_RULES;
+    private static boolean HIDE_ITEMS_NEED_FULL_SCAN;
 
     /**
      * Loads item restrictions from any {@code data/<namespace>/load/…} file whose
@@ -79,6 +91,7 @@ public class StageItemHandler {
         } catch (Exception e) {
             LOGGER.error("Error loading item restrictions: {}", e.getMessage());
         }
+        rebuildIndexes();
     }
 
     private static Map<Identifier, JsonElement> collectBootstrap() {
@@ -172,6 +185,7 @@ public class StageItemHandler {
         } catch (IOException e) {
             LOGGER.error("Error loading item restrictions: {}", e.getMessage());
         }
+        rebuildIndexes();
     }
 
     
@@ -786,14 +800,23 @@ public class StageItemHandler {
         if (item == null || !hasLoadedRestrictions()) {
             return matched;
         }
-        for (StageItemRestriction restriction : allRestrictions()) {
-            if (restriction == null || restriction.restrictions == null) {
-                continue;
-            }
-            for (StageItemRule rule : restriction.restrictions) {
-                if (rule != null && isItemAffected(item, rule.items, rule.exclude)) {
-                    matched.add(rule);
+        Identifier id = BuiltInRegistries.ITEM.getKey(item);
+        java.util.IdentityHashMap<StageItemRule, Boolean> candidates = new java.util.IdentityHashMap<>();
+        if (id != null) {
+            List<StageItemRule> exact = BY_ITEM.get(id);
+            if (exact != null) {
+                for (StageItemRule rule : exact) {
+                    candidates.put(rule, Boolean.TRUE);
                 }
+            }
+        }
+        for (StageItemRule rule : BROAD_RULES) {
+            candidates.put(rule, Boolean.TRUE);
+        }
+        // Keep original load order so tooltips / overlapping RV rules stay identical.
+        for (StageItemRule rule : ORDERED_RULES) {
+            if (rule != null && candidates.containsKey(rule) && isItemAffected(item, rule.items, rule.exclude)) {
+                matched.add(rule);
             }
         }
         return matched;
@@ -882,6 +905,7 @@ public class StageItemHandler {
 
     public static void clearScriptRestrictions() {
         SCRIPT_ITEM_RESTRICTIONS.clear();
+        rebuildIndexes();
     }
 
     public static void putScriptRestriction(String id, StageItemRestriction restriction) {
@@ -889,6 +913,149 @@ public class StageItemHandler {
             return;
         }
         SCRIPT_ITEM_RESTRICTIONS.put(id, restriction);
+        rebuildIndexes();
+    }
+
+    /** Bumps when item restriction indexes rebuild (client RV cache / JEI fingerprint). */
+    public static int itemRuleRevision() {
+        return ITEM_RULE_REVISION;
+    }
+
+    public static boolean hasHideItemRules() {
+        return ANY_HIDE_ITEM_RULES;
+    }
+
+    /**
+     * Items that can possibly be JEI-hidden. Regex hide rules still need a full registry walk.
+     */
+    public static boolean hideItemsNeedFullRegistryScan() {
+        return HIDE_ITEMS_NEED_FULL_SCAN;
+    }
+
+    /** Expand exact / tag / mod hide matchers into candidate items (excludes still applied later). */
+    public static void collectHideCandidateItems(java.util.Set<Item> out) {
+        if (out == null || !ANY_HIDE_ITEM_RULES) {
+            return;
+        }
+        for (StageItemRule rule : ORDERED_RULES) {
+            if (rule == null || !"hide".equals(rvMode(rule))) {
+                continue;
+            }
+            expandItemMatchers(rule.items, out);
+        }
+    }
+
+    private static void expandItemMatchers(List<String> matchers, java.util.Set<Item> out) {
+        if (matchers == null) {
+            return;
+        }
+        for (String entry : matchers) {
+            if (entry == null || entry.isEmpty() || StageIdMatchers.hasRegexPrefix(entry)) {
+                continue;
+            }
+            if (entry.startsWith("#")) {
+                Identifier tagId = Identifier.tryParse(entry.substring(1));
+                if (tagId == null) {
+                    continue;
+                }
+                for (var holder : BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.create(tagId))) {
+                    out.add(holder.value());
+                }
+            } else if (entry.startsWith("@")) {
+                String mod = entry.substring(1).trim();
+                if (mod.isEmpty()) {
+                    continue;
+                }
+                for (Item item : BuiltInRegistries.ITEM) {
+                    Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
+                    if (itemId != null && mod.equals(itemId.getNamespace())) {
+                        out.add(item);
+                    }
+                }
+            } else {
+                Identifier itemId = Identifier.tryParse(entry);
+                if (itemId == null) {
+                    continue;
+                }
+                BuiltInRegistries.ITEM.getOptional(itemId).ifPresent(out::add);
+            }
+        }
+    }
+
+    private static void rebuildIndexes() {
+        BY_ITEM.clear();
+        BROAD_RULES.clear();
+        ORDERED_RULES.clear();
+        INVENTORY_RULES.clear();
+        ANY_HIDE_ITEM_RULES = false;
+        HIDE_ITEMS_NEED_FULL_SCAN = false;
+        for (StageItemRestriction restriction : allRestrictions()) {
+            if (restriction == null || restriction.restrictions == null) {
+                continue;
+            }
+            for (StageItemRule rule : restriction.restrictions) {
+                if (rule == null) {
+                    continue;
+                }
+                ORDERED_RULES.add(rule);
+                indexRule(rule);
+                if (ruleNeedsInventorySweep(rule)) {
+                    INVENTORY_RULES.add(rule);
+                }
+                if ("hide".equals(rvMode(rule))) {
+                    ANY_HIDE_ITEM_RULES = true;
+                    if (StageIdMatchers.listHasRegex(rule.items) || StageIdMatchers.listHasRegex(rule.exclude)) {
+                        HIDE_ITEMS_NEED_FULL_SCAN = true;
+                    }
+                }
+            }
+        }
+        ITEM_RULE_REVISION++;
+    }
+
+    private static void indexRule(StageItemRule rule) {
+        boolean broad = false;
+        boolean exact = false;
+        for (String id : rule.items) {
+            if (id == null || id.isEmpty()) {
+                continue;
+            }
+            if (id.startsWith("#") || id.startsWith("@") || StageIdMatchers.hasRegexPrefix(id)) {
+                broad = true;
+                continue;
+            }
+            Identifier itemId = Identifier.tryParse(id);
+            if (itemId != null) {
+                BY_ITEM.computeIfAbsent(itemId, k -> new ArrayList<>()).add(rule);
+                exact = true;
+            }
+        }
+        if (broad || (!exact && rule.items != null && !rule.items.isEmpty())) {
+            BROAD_RULES.add(rule);
+        }
+    }
+
+    static boolean ruleNeedsInventorySweep(StageItemRule rule) {
+        if (rule == null) {
+            return false;
+        }
+        if (casesNeedInventorySweep(rule.otherCase)) {
+            return true;
+        }
+        if (("DEF_OR".equals(rule.stagesLogic) || "DEF_AND".equals(rule.stagesLogic))
+                && rule.ifConditions != null) {
+            for (StageItemIfRule ifRule : rule.ifConditions) {
+                if (ifRule != null && casesNeedInventorySweep(ifRule.otherCase)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean casesNeedInventorySweep(List<String> cases) {
+        return cases != null
+                && (cases.contains(CASE_INVENTORY) || cases.contains(CASE_ARMOR) || cases.contains(CASE_CURIO));
     }
 
     public static boolean hasRestrictionId(String id) {
@@ -1072,48 +1239,46 @@ public class StageItemHandler {
         int tick = player.tickCount;
         var inv = player.getInventory();
 
-        for (StageItemRestriction restriction : allRestrictions()) {
-            for (StageItemRule rule : restriction.restrictions) {
-                int interval = normalizeInventoryTicks(rule.inventoryTicks);
-                if (tick % interval != 0) {
-                    continue;
-                }
+        for (StageItemRule rule : INVENTORY_RULES) {
+            int interval = normalizeInventoryTicks(rule.inventoryTicks);
+            if (tick % interval != 0) {
+                continue;
+            }
 
-                if (rule.otherCase.contains(CASE_INVENTORY)
-                        && checkStageConditions(rule, player, level)) {
-                    applyInventoryForMatchers(player, inv, rule.items, rule.exclude, rule.consequence, rule.bundlePickup());
-                }
+            if (rule.otherCase.contains(CASE_INVENTORY)
+                    && checkStageConditions(rule, player, level)) {
+                applyInventoryForMatchers(player, inv, rule.items, rule.exclude, rule.consequence, rule.bundlePickup());
+            }
 
-                if (rule.otherCase.contains(CASE_ARMOR)
-                        && checkStageConditions(rule, player, level)) {
-                    applyArmorForMatchers(player, rule.items, rule.exclude, rule.consequence, rule);
-                }
+            if (rule.otherCase.contains(CASE_ARMOR)
+                    && checkStageConditions(rule, player, level)) {
+                applyArmorForMatchers(player, rule.items, rule.exclude, rule.consequence, rule);
+            }
 
-                if (rule.otherCase.contains(CASE_CURIO)
-                        && checkStageConditions(rule, player, level)) {
-                    applyCurioForMatchers(player, rule.items, rule.exclude, rule.consequence, rule);
-                }
+            if (rule.otherCase.contains(CASE_CURIO)
+                    && checkStageConditions(rule, player, level)) {
+                applyCurioForMatchers(player, rule.items, rule.exclude, rule.consequence, rule);
+            }
 
-                if (("DEF_OR".equals(rule.stagesLogic) || "DEF_AND".equals(rule.stagesLogic))
-                        && rule.ifConditions != null && !rule.ifConditions.isEmpty()) {
-                    for (StageItemIfRule ifRule : rule.ifConditions) {
-                        if (!ifRule.otherCase.contains(CASE_INVENTORY)
-                                && !ifRule.otherCase.contains(CASE_ARMOR)
-                                && !ifRule.otherCase.contains(CASE_CURIO)) {
-                            continue;
-                        }
-                        if (!checkIfRuleConditions(ifRule, rule, player, level)) {
-                            continue;
-                        }
-                        if (ifRule.otherCase.contains(CASE_INVENTORY)) {
-                            applyInventoryForMatchers(player, inv, ifRule.items, ifRule.exclude, ifRule.consequence, rule.bundlePickup());
-                        }
-                        if (ifRule.otherCase.contains(CASE_ARMOR)) {
-                            applyArmorForMatchers(player, ifRule.items, ifRule.exclude, ifRule.consequence, rule);
-                        }
-                        if (ifRule.otherCase.contains(CASE_CURIO)) {
-                            applyCurioForMatchers(player, ifRule.items, ifRule.exclude, ifRule.consequence, rule);
-                        }
+            if (("DEF_OR".equals(rule.stagesLogic) || "DEF_AND".equals(rule.stagesLogic))
+                    && rule.ifConditions != null && !rule.ifConditions.isEmpty()) {
+                for (StageItemIfRule ifRule : rule.ifConditions) {
+                    if (!ifRule.otherCase.contains(CASE_INVENTORY)
+                            && !ifRule.otherCase.contains(CASE_ARMOR)
+                            && !ifRule.otherCase.contains(CASE_CURIO)) {
+                        continue;
+                    }
+                    if (!checkIfRuleConditions(ifRule, rule, player, level)) {
+                        continue;
+                    }
+                    if (ifRule.otherCase.contains(CASE_INVENTORY)) {
+                        applyInventoryForMatchers(player, inv, ifRule.items, ifRule.exclude, ifRule.consequence, rule.bundlePickup());
+                    }
+                    if (ifRule.otherCase.contains(CASE_ARMOR)) {
+                        applyArmorForMatchers(player, ifRule.items, ifRule.exclude, ifRule.consequence, rule);
+                    }
+                    if (ifRule.otherCase.contains(CASE_CURIO)) {
+                        applyCurioForMatchers(player, ifRule.items, ifRule.exclude, ifRule.consequence, rule);
                     }
                 }
             }

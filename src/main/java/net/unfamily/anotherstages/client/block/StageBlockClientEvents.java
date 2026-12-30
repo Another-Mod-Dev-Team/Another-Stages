@@ -29,9 +29,13 @@ import net.unfamily.anotherstages.config.AsConfig;
 public final class StageBlockClientEvents {
     private StageBlockClientEvents() {}
 
-    /** Rebuild visible chunk meshes after stage sync / cache clear. */
+    /** Rebuild visible chunk meshes after stage sync / cache clear. Render thread only. */
     public static void markAllDirty() {
         Minecraft mc = Minecraft.getInstance();
+        if (!mc.isSameThread()) {
+            mc.execute(StageBlockClientEvents::markAllDirty);
+            return;
+        }
         if (mc.levelRenderer != null) {
             mc.levelRenderer.allChanged();
         }
@@ -60,6 +64,9 @@ public final class StageBlockClientEvents {
                         cursor.set(origin.getX() + x, origin.getY() + y, origin.getZ() + z);
                         BlockState actual = region.getBlockState(cursor);
                         if (actual.isAir()) {
+                            continue;
+                        }
+                        if (!StageBlockHandler.couldMatch(actual.getBlock())) {
                             continue;
                         }
                         StageBlockRule rule = StageBlockHandler.findActiveRule(actual, mc.player, mc.level);
