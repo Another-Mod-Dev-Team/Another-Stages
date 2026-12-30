@@ -192,6 +192,13 @@ config="${mod_id}.ironfurnaces.mixins.json"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
+    modId="integratedterminals"
+    type="optional"
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
     modId="farmersdelight"
     type="optional"
     versionRange="[0,)"

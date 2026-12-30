@@ -76,15 +76,7 @@ public final class ForbiddenArcanusRecipeIds {
                 return found;
             }
         }
-        try {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.getSingleplayerServer() != null) {
-                return scanManager(mc.getSingleplayerServer().getRecipeManager(), value);
-            }
-        } catch (RuntimeException ignored) {
-            // dedicated / early init
-        }
-        return null;
+        return net.unfamily.anotherstages.client.ClientSyncedRecipes.holderOfRecipe(value);
     }
 
     @Nullable

@@ -224,6 +224,10 @@ public final class StageRecipeRvHelper {
         if (dynaId != null) {
             return dynaId;
         }
+        Identifier amlId = arsMagicaLegacyRecipeIdSoft(recipe);
+        if (amlId != null) {
+            return amlId;
+        }
         return null;
     }
 
@@ -283,17 +287,8 @@ public final class StageRecipeRvHelper {
         if (recipeId == null) {
             return null;
         }
-        // Integrated server (SP/dev): resolve RecipeHolder so recipe_types / RecipeIoProbe work for wrappers.
-        try {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.getSingleplayerServer() != null) {
-                ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, recipeId);
-                return mc.getSingleplayerServer().getRecipeManager().byKey(key).orElse(null);
-            }
-        } catch (RuntimeException ignored) {
-            // dedicated client / early init
-        }
-        return null;
+        // Synced client RecipeMap (dedicated + SP) then integrated server fallback.
+        return net.unfamily.anotherstages.client.ClientSyncedRecipes.byId(recipeId);
     }
 
     /**
@@ -314,16 +309,7 @@ public final class StageRecipeRvHelper {
         if (id == null || !"minecraft".equals(id.getNamespace())) {
             return null;
         }
-        try {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.getSingleplayerServer() != null) {
-                ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, id);
-                return mc.getSingleplayerServer().getRecipeManager().byKey(key).orElse(null);
-            }
-        } catch (RuntimeException ignored) {
-            // dedicated client / early init — id-only matching still works via BY_RECIPE_ID
-        }
-        return null;
+        return net.unfamily.anotherstages.client.ClientSyncedRecipes.byId(id);
     }
 
     /**
@@ -592,6 +578,22 @@ public final class StageRecipeRvHelper {
         }
         try {
             Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.justdynathings.JustDynaThingsRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof Identifier identifier ? identifier : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static Identifier arsMagicaLegacyRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null
+                || !recipe.getClass().getName().startsWith("at.minecraftschurli.mods.arsmagicalegacy.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName(
+                    "net.unfamily.anotherstages.compat.arsmagicalegacy.ArsMagicaLegacyRecipeIds");
             Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
             return id instanceof Identifier identifier ? identifier : null;
         } catch (ReflectiveOperationException | LinkageError ignored) {

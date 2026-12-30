@@ -75,6 +75,9 @@ public final class AsCompatMixinPlugin implements IMixinConfigPlugin {
         if (lower.contains("integratedcrafting")) {
             return isLoaded("integratedcrafting");
         }
+        if (lower.contains("integratedterminals")) {
+            return isLoaded("integratedterminals");
+        }
         if (lower.contains("integrateddynamics")) {
             return isLoaded("integrateddynamics");
         }

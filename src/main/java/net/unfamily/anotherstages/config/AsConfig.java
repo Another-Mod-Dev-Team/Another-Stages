@@ -156,7 +156,7 @@ public final class AsConfig {
             .define("industrialforegoing", true);
 
     public static final ModConfigSpec.BooleanValue MIXIN_INTEGRATEDDYNAMICS = BUILDER
-            .comment("Gate Integrated Dynamics / Crafting path coverage.")
+            .comment("Gate Integrated Dynamics / Crafting / Terminals path coverage.")
             .gameRestart()
             .define("integrateddynamics", true);
 
@@ -211,7 +211,7 @@ public final class AsConfig {
             .define("occultism", true);
 
     public static final ModConfigSpec.BooleanValue MIXIN_ARS_MAGICA_LEGACY = BUILDER
-            .comment("Gate Ars Magica: Legacy Crafting Altar spell crafts, rituals, and spell transformations.")
+            .comment("Gate Ars Magica: Legacy spell casts, Inscription Table creation, Occulus learn, Crafting Altar spell crafts, rituals, and spell transformations.")
             .gameRestart()
             .define("arsmagicalegacy", true);
 

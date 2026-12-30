@@ -20,7 +20,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Ars Magica: Legacy spell-part gate ({@code SpellCastEvent.Pre}, server bus).
+ * Ars Magica: Legacy spell-part gate.
+ * <p>
+ * The 26.1.2 AML pin builds {@code SpellCastEvent.Pre} inside {@code SpellHelperImpl.cast}
+ * and honors {@code isCanceled()}, but it never posts that event to {@code NeoForge.EVENT_BUS}
+ * (only {@code SpellCastEvent.Post} is posted, after the cast). The live gate is therefore
+ * {@code SpellHelperImplCastMixin}, which runs this class against the unposted Pre instance.
+ * The bus listener stays as a fallback if a later AML build posts Pre.
  * <p>
  * Part-based spell: the whole cast is canceled when any locked component / shape is in
  * the spell. {@code strip_cast} <b>degrades to {@code block_cast}</b> on AML: the
@@ -45,15 +51,43 @@ public final class ArsMagicaLegacySpellGate {
             return ids;
         }
         Registry<SpellPart> parts = AMRegistries.SPELL_PARTS;
+        if (spell.grammar() != null) {
+            for (SpellPart part : spell.grammar().parts()) {
+                collect(parts, part, ids);
+            }
+            if (spell.grammar().components() != null) {
+                for (var pair : spell.grammar().components()) {
+                    if (pair == null) {
+                        continue;
+                    }
+                    collect(parts, pair.getFirst(), ids);
+                    if (pair.getSecond() != null) {
+                        for (SpellPart modifier : pair.getSecond()) {
+                            collect(parts, modifier, ids);
+                        }
+                    }
+                }
+            }
+        }
         for (SpellShapeGroup group : spell.shapeGroups()) {
             if (group == null) {
                 continue;
             }
             collect(parts, group.primaryShape(), ids);
+            if (group.primaryModifiers() != null) {
+                for (SpellPart modifier : group.primaryModifiers()) {
+                    collect(parts, modifier, ids);
+                }
+            }
             for (SpellPart part : group.parts()) {
                 collect(parts, part, ids);
             }
             collect(parts, group.secondaryShape(), ids);
+            if (group.secondaryModifiers() != null) {
+                for (SpellPart modifier : group.secondaryModifiers()) {
+                    collect(parts, modifier, ids);
+                }
+            }
         }
         return ids;
     }
@@ -74,11 +108,19 @@ public final class ArsMagicaLegacySpellGate {
             return;
         }
         var caster = event.getEntity();
-        if (caster == null || caster.level() == null || caster.level().isClientSide()) {
+        if (caster == null || caster.level() == null) {
             return;
         }
         List<String> partIds = partIdsOf(event.getSpell(), caster.level());
         if (partIds.isEmpty()) {
+            return;
+        }
+        // SpellHelper.cast also runs on the client. Refuse there too so local
+        // castPrimary does not start; the server remains authoritative.
+        if (caster.level().isClientSide()) {
+            if (StageSpellHandler.isCastBlockedClient(SpellStageGate.MOD_AML, partIds)) {
+                event.setCanceled(true);
+            }
             return;
         }
         ServerPlayer player = caster instanceof ServerPlayer sp ? sp : null;
@@ -90,6 +132,29 @@ public final class ArsMagicaLegacySpellGate {
         // strip_cast degrades to block_cast on AML (see class javadoc) — both actions cancel.
         event.setCanceled(true);
         deliver(rule, player, event);
+    }
+
+    /**
+     * Inscription Table encode gate: true when the composed spell contains a locked part.
+     * Server players receive the rule message; client callers only get the boolean.
+     */
+    public static boolean inscriptionCreateBlocked(
+            @Nullable net.minecraft.world.entity.player.Player player,
+            @Nullable Spell spell,
+            @Nullable net.minecraft.world.level.Level level) {
+        if (!enabled() || player == null || spell == null || spell.isEmpty() || level == null) {
+            return false;
+        }
+        List<String> partIds = partIdsOf(spell, level);
+        if (partIds.isEmpty()) {
+            return false;
+        }
+        if (player instanceof ServerPlayer sp && !level.isClientSide()) {
+            return StageSpellHandler.isEncodeBlocked(
+                    SpellStageGate.MOD_AML, sp, level, partIds);
+        }
+        return StageSpellHandler.isEncodeBlockedFor(
+                SpellStageGate.MOD_AML, player, level, partIds);
     }
 
     private static void deliver(

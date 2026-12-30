@@ -288,6 +288,23 @@ public final class StageSpellHandler {
     }
 
     /**
+     * Client-side part-cast check: same matchers as {@link #firstBlockingRule}, with
+     * stage conditions resolved from {@code ClientStageCache}. No feedback delivery.
+     */
+    public static boolean isCastBlockedClient(String modId, List<String> partIds) {
+        if (partIds == null || partIds.isEmpty() || ruleCount() == 0) {
+            return false;
+        }
+        List<StageSpellRule> matching = matchingRules(modId, partIds, null);
+        for (StageSpellRule rule : matching) {
+            if (ruleAppliesClient(rule, null, null)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Filter a part list for {@code strip_cast}: locked parts are removed.
      * Deliveries happen here (message only fires when something was removed).
      */

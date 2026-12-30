@@ -6,9 +6,11 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.unfamily.anotherstages.AnotherStages;
 
 /**
- * Server-bus listener for Ars Magica: Legacy: {@link SpellCastEvent.Pre}
- * (whole-cast gate + cancellation message). {@code SpellPartCastEvent} is not
- * listened to: it fires after execution and is not cancellable on the 1.7.0 pin.
+ * Fallback bus listener for {@link SpellCastEvent.Pre}. The 26.1.2 AML pin builds Pre
+ * inside {@code SpellHelperImpl.cast} and never posts it, so the live lock is
+ * {@code SpellHelperImplCastMixin}. This listener remains in case a later build posts Pre.
+ * {@code SpellPartCastEvent} is not listened to: it fires after execution and is not
+ * cancellable on the installed pin.
  */
 @EventBusSubscriber(modid = AnotherStages.MOD_ID)
 public final class ArsMagicaLegacySpellEvents {
