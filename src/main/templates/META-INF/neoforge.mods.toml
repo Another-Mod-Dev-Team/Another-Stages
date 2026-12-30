@@ -36,6 +36,9 @@ config="${mod_id}.craftpath.mixins.json"
 [[mixins]]
 config="${mod_id}.ironfurnaces.mixins.json"
 
+[[mixins]]
+config="${mod_id}.architectury.mixins.json"
+
 # [[mixins]]
 # config="${mod_id}.jei.mixins.json"
 

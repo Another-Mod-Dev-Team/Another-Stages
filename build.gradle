@@ -423,11 +423,15 @@ dependencies {
     compileOnly "curse.maven:common-capabilities-247007:${commoncapabilities_file_id}"
     compileOnly "curse.maven:integrated-dynamics-236307:${integrateddynamics_file_id}"
     compileOnly "curse.maven:integrated-crafting-287357:${integratedcrafting_file_id}"
+    compileOnly "curse.maven:integrated-tunnels-251389:${integratedtunnels_file_id}"
+    compileOnly "curse.maven:integrated-terminals-295910:${integratedterminals_file_id}"
     if (cyclopsRuntime != 'off') {
         localRuntime "curse.maven:cyclops-core-232758:${cyclopscore_file_id}"
         localRuntime "curse.maven:common-capabilities-247007:${commoncapabilities_file_id}"
         localRuntime "curse.maven:integrated-dynamics-236307:${integrateddynamics_file_id}"
         localRuntime "curse.maven:integrated-crafting-287357:${integratedcrafting_file_id}"
+        localRuntime "curse.maven:integrated-tunnels-251389:${integratedtunnels_file_id}"
+        localRuntime "curse.maven:integrated-terminals-295910:${integratedterminals_file_id}"
     }
     localRuntime "curse.maven:guideme-1173950:${guideme_file_id}"
 
@@ -527,6 +531,8 @@ dependencies {
 
     annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
     implementation 'io.github.llamalad7:mixinextras-neoforge:0.4.1'
+
+    localRuntime "curse.maven:lmft-656346:7084444"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

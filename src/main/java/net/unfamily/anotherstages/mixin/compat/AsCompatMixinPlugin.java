@@ -31,6 +31,9 @@ public final class AsCompatMixinPlugin implements IMixinConfigPlugin {
         if (lower.contains(".jei.") || lower.contains("simpleitemstackbatchrenderer")) {
             return isLoaded("jei");
         }
+        if (lower.contains(".architectury.") || lower.contains("architecturyevent")) {
+            return isLoaded("architectury");
+        }
         if (lower.contains("fastfurnace") && lower.contains("compat")) {
             // Gate FastFurnace's merged getRecipe(ServerLevel) on AbstractFurnaceBlockEntity
             return isLoaded("fastfurnace");
