@@ -240,6 +240,22 @@ public final class StageRecipeRvHelper {
         if (dynaId != null) {
             return dynaId;
         }
+        ResourceLocation letsDoId = letsDoRecipeIdSoft(recipe);
+        if (letsDoId != null) {
+            return letsDoId;
+        }
+        ResourceLocation delightId = delightAddonRecipeIdSoft(recipe);
+        if (delightId != null) {
+            return delightId;
+        }
+        ResourceLocation cbcId = createBigCannonsRecipeIdSoft(recipe);
+        if (cbcId != null) {
+            return cbcId;
+        }
+        ResourceLocation fluxId = fluxNetworksRecipeIdSoft(recipe);
+        if (fluxId != null) {
+            return fluxId;
+        }
         return advAeReactionIdSoft(recipe);
     }
 
@@ -398,6 +414,18 @@ public final class StageRecipeRvHelper {
         RecipeHolder<?> dynaHolder = justDynaThingsHolderSoft(recipe);
         if (dynaHolder != null) {
             return dynaHolder;
+        }
+        RecipeHolder<?> letsDoHolder = letsDoHolderSoft(recipe);
+        if (letsDoHolder != null) {
+            return letsDoHolder;
+        }
+        RecipeHolder<?> delightHolder = delightAddonHolderSoft(recipe);
+        if (delightHolder != null) {
+            return delightHolder;
+        }
+        RecipeHolder<?> cbcHolder = createBigCannonsHolderSoft(recipe);
+        if (cbcHolder != null) {
+            return cbcHolder;
         }
         if (recipeId == null) {
             return null;
@@ -920,6 +948,124 @@ public final class StageRecipeRvHelper {
             Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.forestry.ForestryRecipeIds");
             Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
             return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static ResourceLocation letsDoRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("net.satisfy.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.letsdo.LetsDoRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> letsDoHolderSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("net.satisfy.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.letsdo.LetsDoRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static ResourceLocation delightAddonRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null) {
+            return null;
+        }
+        String name = recipe.getClass().getName();
+        if (!name.startsWith("ianm1647.expandeddelight.") && !name.startsWith("umpaz.brewinandchewin.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.delightaddons.DelightAddonRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> delightAddonHolderSoft(@Nullable Object recipe) {
+        if (recipe == null) {
+            return null;
+        }
+        String name = recipe.getClass().getName();
+        if (!name.startsWith("ianm1647.expandeddelight.") && !name.startsWith("umpaz.brewinandchewin.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.delightaddons.DelightAddonRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static ResourceLocation createBigCannonsRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null) {
+            return null;
+        }
+        String name = recipe.getClass().getName();
+        if (!name.startsWith("rbasamoyai.createbigcannons.")
+                && !name.startsWith("com.simibubi.create.content.processing.basin.")) {
+            return null;
+        }
+        try {
+            Class<?> helper =
+                    Class.forName("net.unfamily.anotherstages.compat.createbigcannons.CreateBigCannonsRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<?> createBigCannonsHolderSoft(@Nullable Object recipe) {
+        if (recipe == null) {
+            return null;
+        }
+        String name = recipe.getClass().getName();
+        if (!name.startsWith("rbasamoyai.createbigcannons.")
+                && !name.startsWith("com.simibubi.create.content.processing.basin.")) {
+            return null;
+        }
+        try {
+            Class<?> helper =
+                    Class.forName("net.unfamily.anotherstages.compat.createbigcannons.CreateBigCannonsRecipeIds");
+            Object holder = helper.getMethod("holderOf", Object.class).invoke(null, recipe);
+            return holder instanceof RecipeHolder<?> rh ? rh : null;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static ResourceLocation fluxNetworksRecipeIdSoft(@Nullable Object recipe) {
+        if (recipe == null || !recipe.getClass().getName().startsWith("sonar.fluxnetworks.")) {
+            return null;
+        }
+        try {
+            Class<?> helper = Class.forName("net.unfamily.anotherstages.compat.fluxnetworks.FluxNetworksRecipeIds");
+            Object id = helper.getMethod("idOf", Object.class).invoke(null, recipe);
+            return id instanceof ResourceLocation rl ? rl : null;
         } catch (ReflectiveOperationException | LinkageError ignored) {
             return null;
         }

@@ -171,7 +171,7 @@ public final class AsConfig {
             .define("mekanism", true);
 
     public static final ModConfigSpec.BooleanValue MIXIN_INTEGRATEDDYNAMICS = BUILDER
-            .comment("Gate Integrated Dynamics / Crafting path coverage.")
+            .comment("Gate Integrated Dynamics / Crafting / Terminals path coverage.")
             .gameRestart()
             .define("integrateddynamics", true);
 

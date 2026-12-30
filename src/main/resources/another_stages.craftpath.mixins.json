@@ -90,6 +90,7 @@
     "integrateddynamics.BlockEntityDryingBasinMixin",
     "integrateddynamics.BlockEntityMechanicalMachineMixin",
     "integratedcrafting.CraftingJobHandlerMixin",
+    "integratedterminals.TerminalStorageTabIngredientComponentItemStackCraftingCommonMixin",
     "farmersdelight.CookingPotBlockEntityMixin",
     "farmersdelight.CuttingBoardBlockEntityMixin",
     "farmersdelight.SkilletBlockEntityMixin",

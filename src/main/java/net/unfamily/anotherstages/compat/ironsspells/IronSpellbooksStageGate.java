@@ -38,12 +38,16 @@ public final class IronSpellbooksStageGate {
             return;
         }
         String schoolId = schoolIdOf(event.getSchoolType());
-        SpellStageGate.isCastBlocked(
+        // isCastBlocked only evaluates rules and delivers feedback. Iron's aborts
+        // attemptInitiateCast only when SpellPreCastEvent is canceled.
+        if (SpellStageGate.isCastBlocked(
                 SpellStageGate.MOD_IRONS,
                 player,
                 player.level(),
                 List.of(spellId),
-                schoolId);
+                schoolId)) {
+            event.setCanceled(true);
+        }
     }
 
     /**

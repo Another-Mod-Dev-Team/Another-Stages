@@ -20,7 +20,8 @@ public final class SpellStageGate {
     private SpellStageGate() {}
 
     /**
-     * Whole-spell cast gate (Iron's style). Cancels + delivers feedback when blocked.
+     * Whole-spell cast gate (Iron's style). Delivers feedback when blocked.
+     * The caller must cancel the mod event / abort the cast; this method does not.
      *
      * @param caster the casting entity (turret/armor paths may be non-player)
      * @param spellIds spell id(s) participating in the cast, {@code modid:path} or bare
