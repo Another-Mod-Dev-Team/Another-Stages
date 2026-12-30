@@ -308,6 +308,10 @@ dependencies {
     localRuntime "curse.maven:integrated-dynamics-236307:${integrateddynamics_file_id}"
     compileOnly "curse.maven:integrated-crafting-287357:${integratedcrafting_file_id}"
     localRuntime "curse.maven:integrated-crafting-287357:${integratedcrafting_file_id}"
+    compileOnly "curse.maven:integrated-tunnels-251389:${integratedtunnels_file_id}"
+    localRuntime "curse.maven:integrated-tunnels-251389:${integratedtunnels_file_id}"
+    compileOnly "curse.maven:integrated-terminals-295910:${integratedterminals_file_id}"
+    localRuntime "curse.maven:integrated-terminals-295910:${integratedterminals_file_id}"
     // Farmer's Delight Neoforged (mod id farmersdelight) + Powah / Mystical Agriculture / Oritech
     compileOnly "curse.maven:farmers-delight-neoforged-1782500:${farmersdelight_file_id}"
     localRuntime "curse.maven:farmers-delight-neoforged-1782500:${farmersdelight_file_id}"
@@ -474,6 +478,10 @@ dependencies {
 
     annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
     implementation 'io.github.llamalad7:mixinextras-neoforge:0.5.5'
+
+
+    localRuntime "curse.maven:lmft-656346:10202767"
+
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
