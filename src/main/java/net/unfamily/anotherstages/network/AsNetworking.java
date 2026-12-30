@@ -36,11 +36,11 @@ public final class AsNetworking {
         registrar.playToClient(
                 StageSyncS2CPayload.TYPE,
                 StageSyncS2CPayload.STREAM_CODEC,
-                (payload, context) -> ClientStageCache.apply(
+                (payload, context) -> context.enqueueWork(() -> ClientStageCache.apply(
                         payload.playerStages(),
                         payload.worldStages(),
                         payload.teamStages()
-                )
+                ))
         );
         registrar.playToClient(
                 Ae2CraftBlockedS2CPayload.TYPE,
@@ -117,21 +117,17 @@ public final class AsNetworking {
         StageHooks.addListener(new StageHooks.Listener() {
             @Override
             public void onPlayerStageChanged(ServerPlayer player, String stage, boolean value) {
-                syncTo(player);
+                StageChangeSync.enqueue(player);
             }
 
             @Override
             public void onWorldStageChanged(MinecraftServer server, String stage, boolean value) {
-                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                    syncTo(player);
-                }
+                StageChangeSync.enqueueAll(server);
             }
 
             @Override
             public void onTeamStageChanged(MinecraftServer server, String teamName, String stage, boolean value) {
-                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                    syncTo(player);
-                }
+                StageChangeSync.enqueueTeam(server, teamName);
             }
         });
     }

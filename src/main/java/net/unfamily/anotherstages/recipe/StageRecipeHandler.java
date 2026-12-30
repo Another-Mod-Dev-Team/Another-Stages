@@ -54,6 +54,9 @@ public final class StageRecipeHandler {
     private static final List<StageRecipeRule> PATTERN_RULES = new ArrayList<>();
 
     private static int RULE_REVISION;
+    private static boolean ANY_HIDE_RECIPE_RULES;
+    private static boolean HIDE_RECIPES_SCAN_ALL_CATEGORIES;
+    private static final java.util.Set<String> HIDE_RECIPE_TYPE_UIDS = new java.util.HashSet<>();
 
     /**
      * Stage-independent: rules whose id/type/I/O matchers pass for a recipe id.
@@ -158,12 +161,56 @@ public final class StageRecipeHandler {
         BY_RECIPE_TYPE.clear();
         IO_RULES.clear();
         PATTERN_RULES.clear();
+        ANY_HIDE_RECIPE_RULES = false;
+        HIDE_RECIPES_SCAN_ALL_CATEGORIES = false;
+        HIDE_RECIPE_TYPE_UIDS.clear();
         for (StageRecipeRule rule : allRules()) {
             indexRule(rule);
+            indexHideCategory(rule);
         }
         RULE_REVISION++;
         MATCHER_PASS_CACHE.clear();
         RecipeInstanceIds.clear();
+    }
+
+    private static void indexHideCategory(StageRecipeRule rule) {
+        if (rule == null || !"hide".equals(rvMode(rule))) {
+            return;
+        }
+        ANY_HIDE_RECIPE_RULES = true;
+        if (!rule.outputs.isEmpty() || !rule.inputs.isEmpty()
+                || StageIdMatchers.listHasRegex(rule.recipes)
+                || StageIdMatchers.listHasRegex(rule.recipeTypes)
+                || rule.recipeTypes.isEmpty()) {
+            HIDE_RECIPES_SCAN_ALL_CATEGORIES = true;
+            return;
+        }
+        for (String type : rule.recipeTypes) {
+            if (type == null || type.isBlank() || type.startsWith("@") || type.startsWith("#")) {
+                HIDE_RECIPES_SCAN_ALL_CATEGORIES = true;
+                return;
+            }
+            HIDE_RECIPE_TYPE_UIDS.add(type);
+        }
+    }
+
+    public static boolean hasHideRecipeRules() {
+        return ANY_HIDE_RECIPE_RULES;
+    }
+
+    public static boolean hideRecipesNeedAllCategories() {
+        return HIDE_RECIPES_SCAN_ALL_CATEGORIES;
+    }
+
+    /** When hide rules are type-scoped, JEI can skip categories whose type UID is absent here. */
+    public static boolean hideRecipeCategoryMayMatch(@Nullable String typeUid) {
+        if (!ANY_HIDE_RECIPE_RULES) {
+            return false;
+        }
+        if (HIDE_RECIPES_SCAN_ALL_CATEGORIES) {
+            return true;
+        }
+        return typeUid != null && HIDE_RECIPE_TYPE_UIDS.contains(typeUid);
     }
 
     /** Bumps when datapack/script recipe indexes rebuild (JEI fingerprint). */

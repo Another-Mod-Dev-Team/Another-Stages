@@ -44,21 +44,17 @@ public final class StageDimensionBootstrap {
         StageHooks.addListener(new StageHooks.Listener() {
             @Override
             public void onPlayerStageChanged(ServerPlayer player, String stage, boolean value) {
-                StageDimensionEvents.ejectIfInsideLocked(player);
+                net.unfamily.anotherstages.network.StageChangeSync.enqueue(player);
             }
 
             @Override
             public void onWorldStageChanged(MinecraftServer server, String stage, boolean value) {
-                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                    StageDimensionEvents.ejectIfInsideLocked(player);
-                }
+                net.unfamily.anotherstages.network.StageChangeSync.enqueueAll(server);
             }
 
             @Override
             public void onTeamStageChanged(MinecraftServer server, String teamName, String stage, boolean value) {
-                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                    StageDimensionEvents.ejectIfInsideLocked(player);
-                }
+                net.unfamily.anotherstages.network.StageChangeSync.enqueueTeam(server, teamName);
             }
         });
         reload(null);

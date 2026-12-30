@@ -11,11 +11,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.unfamily.anotherstages.AnotherStages;
 import net.unfamily.anotherstages.client.StageAprilFools;
+import net.unfamily.anotherstages.client.ClientStageCache;
 import net.unfamily.anotherstages.item.StageItemHandler.StageItemRule;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -52,6 +55,9 @@ public final class StageItemRvHelper {
     private static final int UNFAMILIAR_RED = 0xFF5555;
     private static final String LOCK_CHAR = "\uD83D\uDD12"; // 🔒
     private static final String FISH_CHAR = "\uD83D\uDC1F"; // 🐟
+    private static final Map<Item, Mode> MODE_CACHE = new IdentityHashMap<>();
+    private static int cachedStageRevision = Integer.MIN_VALUE;
+    private static int cachedItemRuleRevision = Integer.MIN_VALUE;
 
     private StageItemRvHelper() {}
 
@@ -66,6 +72,20 @@ public final class StageItemRvHelper {
     }
 
     public static Mode modeFor(Player player, Level level, Item item) {
+        if (level != null && level.isClientSide() && item != null) {
+            ensureModeCache();
+            Mode cached = MODE_CACHE.get(item);
+            if (cached != null) {
+                return cached;
+            }
+            Mode computed = computeMode(player, level, item);
+            MODE_CACHE.put(item, computed);
+            return computed;
+        }
+        return computeMode(player, level, item);
+    }
+
+    private static Mode computeMode(Player player, Level level, Item item) {
         List<StageItemRule> active = StageItemHandler.findActiveRules(player, level, item);
         if (active.isEmpty()) {
             return Mode.NONE;
@@ -76,6 +96,16 @@ public final class StageItemRvHelper {
             case "hardcore" -> Mode.HARDCORE;
             default -> Mode.OVERLAY;
         };
+    }
+
+    private static void ensureModeCache() {
+        int stageRev = ClientStageCache.revision();
+        int ruleRev = StageItemHandler.itemRuleRevision();
+        if (stageRev != cachedStageRevision || ruleRev != cachedItemRuleRevision) {
+            MODE_CACHE.clear();
+            cachedStageRevision = stageRev;
+            cachedItemRuleRevision = ruleRev;
+        }
     }
 
     /** Texture for inventory/JEI decorator based on mode + April Fools. */

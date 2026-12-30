@@ -25,16 +25,28 @@ public final class StageItemJeiRefresh {
         if (!jeiPresent) {
             return;
         }
-        if (++tickCounter < 20) {
+        boolean requested = ClientStageCache.consumeJeiRefreshRequest();
+        boolean scanActive = isHideScanInProgress();
+        if (!requested && !scanActive && ++tickCounter < 20) {
             return;
         }
         tickCounter = 0;
         try {
-            Class.forName("net.unfamily.anotherstages.compat.jei.AnotherStagesJeiPlugin")
-                    .getMethod("onClientTick")
-                    .invoke(null);
+            Class<?> plugin = Class.forName("net.unfamily.anotherstages.compat.jei.AnotherStagesJeiPlugin");
+            plugin.getMethod("onClientTick").invoke(null);
         } catch (ReflectiveOperationException | LinkageError ignored) {
             jeiPresent = false;
+        }
+    }
+
+    private static boolean isHideScanInProgress() {
+        try {
+            Object result = Class.forName("net.unfamily.anotherstages.compat.jei.AnotherStagesJeiPlugin")
+                    .getMethod("isHideScanInProgress")
+                    .invoke(null);
+            return Boolean.TRUE.equals(result);
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return false;
         }
     }
 }

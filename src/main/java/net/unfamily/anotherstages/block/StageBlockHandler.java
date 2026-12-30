@@ -290,6 +290,26 @@ public final class StageBlockHandler {
         return stages;
     }
 
+    /**
+     * Fast reject for camouflage mesh scans: true when any loaded rule can match this block,
+     * ignoring stage gates.
+     */
+    public static boolean couldMatch(Block block) {
+        if (block == null || ruleCount() == 0) {
+            return false;
+        }
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+        if (id != null && !BY_BLOCK.getOrDefault(id, List.of()).isEmpty()) {
+            return true;
+        }
+        for (StageBlockRule rule : BROAD_RULES) {
+            if (matchesBlock(block, rule.blocks) && !matchesBlock(block, rule.exclude)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Nullable
     public static StageBlockRule findActiveRule(BlockState state, @Nullable Player player, @Nullable Level level) {
         if (ruleCount() == 0 || state == null) {

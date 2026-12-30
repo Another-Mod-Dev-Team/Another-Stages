@@ -17,6 +17,7 @@ public final class ClientStageCache {
     private static final Set<String> TEAM = new HashSet<>();
     private static int revision;
     private static boolean everApplied;
+    private static boolean jeiRefreshRequested;
     /** Optional client hook (e.g. rebuild mimic meshes); must not pull client-only classes into common load. */
     private static Runnable onChanged = () -> {};
 
@@ -52,11 +53,20 @@ public final class ClientStageCache {
         }
         everApplied = true;
         revision++;
+        jeiRefreshRequested = true;
 
         // World mesh rebuild only when camouflage stages change; JEI follows revision.
         if (firstSync || intersectsCamouflageStages(changed)) {
             onChanged.run();
         }
+    }
+
+    public static boolean consumeJeiRefreshRequest() {
+        if (!jeiRefreshRequested) {
+            return false;
+        }
+        jeiRefreshRequested = false;
+        return true;
     }
 
     public static void clear() {
@@ -65,6 +75,7 @@ public final class ClientStageCache {
         TEAM.clear();
         everApplied = false;
         revision++;
+        jeiRefreshRequested = true;
         onChanged.run();
     }
 
