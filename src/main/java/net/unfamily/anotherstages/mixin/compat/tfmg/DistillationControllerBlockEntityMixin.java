@@ -46,12 +46,14 @@ public abstract class DistillationControllerBlockEntityMixin {
     @WrapMethod(
             method = "manageRecipe(Lcom/drmangotea/tfmg/content/decoration/tanks/steel/SteelTankBlockEntity;)V",
             remap = false)
-    private void anotherStages$gateManage(Operation<Void> original) {
+    private void anotherStages$gateManage(
+            com.drmangotea.tfmg.content.decoration.tanks.steel.SteelTankBlockEntity tank,
+            Operation<Void> original) {
         if (AsConfig.mixinTfmg() && anotherStages$clearLockedCurrent(
                 com.drmangotea.tfmg.registry.TFMGRecipeTypes.DISTILLATION.getType())) {
             return;
         }
-        original.call();
+        original.call(tank);
     }
 
     /** Clears {@code currentRecipe} when it is stage-locked; true when cleared. */

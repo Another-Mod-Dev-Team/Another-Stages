@@ -4,7 +4,9 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.cooking.CookingLogic;
 import net.unfamily.anotherstages.compat.refinedstorage.RsCraftSubjects;
@@ -44,13 +46,14 @@ public abstract class CookingLogicMixin<T extends AbstractCookingRecipe> {
     }
 
     @WrapMethod(method = "smelt", remap = false)
-    private void anotherStages$gateSmelt(T cookingRecipeValue, Operation<Void> original) {
+    private void anotherStages$gateSmelt(
+            Recipe<SingleRecipeInput> cookingRecipeValue, Level level, Operation<Void> original) {
         if (AsConfig.mixinSophisticated() && cookingRecipe != null && isCookingBlocked(cookingRecipe)) {
             this.cookingRecipe = null;
             this.cookingRecipeInitialized = false;
             return;
         }
-        original.call(cookingRecipeValue);
+        original.call(cookingRecipeValue, level);
     }
 
     private static boolean isCookingBlocked(RecipeHolder<?> holder) {

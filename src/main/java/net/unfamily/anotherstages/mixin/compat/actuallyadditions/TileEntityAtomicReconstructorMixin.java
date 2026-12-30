@@ -18,13 +18,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class TileEntityAtomicReconstructorMixin {
     @Inject(method = "serverTick", at = @At("HEAD"), remap = false)
     private static void anotherStages$push(
-            Level level, BlockPos pos, BlockState state, TileEntityAtomicReconstructor be, CallbackInfo ci) {
-        ActuallyAdditionsStageGate.push((BlockEntity) be);
+            Level level, BlockPos pos, BlockState state, BlockEntity be, CallbackInfo ci) {
+        ActuallyAdditionsStageGate.push(be);
     }
 
     @Inject(method = "serverTick", at = @At("RETURN"), remap = false)
     private static void anotherStages$pop(
-            Level level, BlockPos pos, BlockState state, TileEntityAtomicReconstructor be, CallbackInfo ci) {
+            Level level, BlockPos pos, BlockState state, BlockEntity be, CallbackInfo ci) {
         ActuallyAdditionsStageGate.pop();
     }
 

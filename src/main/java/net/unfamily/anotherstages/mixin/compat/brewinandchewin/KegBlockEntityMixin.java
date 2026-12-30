@@ -9,6 +9,7 @@ import net.unfamily.anotherstages.config.AsConfig;
 import net.unfamily.anotherstages.recipe.RecipeStageGate;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import umpaz.brewinandchewin.common.utility.KegRecipeWrapper;
 
 import java.util.Optional;
 
@@ -26,7 +27,7 @@ public abstract class KegBlockEntityMixin {
                     "getMatchingRecipe(Lumpaz/brewinandchewin/common/utility/KegRecipeWrapper;)Ljava/util/Optional;",
             remap = false)
     private Optional<RecipeHolder<?>> anotherStages$gateMatching(
-            Object wrapper, Operation<Optional<RecipeHolder<?>>> original) {
+            KegRecipeWrapper wrapper, Operation<Optional<RecipeHolder<?>>> original) {
         Optional<RecipeHolder<?>> recipe = original.call(wrapper);
         if (!AsConfig.mixinBrewinChewin() || recipe.isEmpty()) {
             return recipe;

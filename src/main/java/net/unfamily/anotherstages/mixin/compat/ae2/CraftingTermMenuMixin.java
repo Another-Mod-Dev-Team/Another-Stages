@@ -4,8 +4,8 @@ import appeng.menu.me.items.CraftingTermMenu;
 import appeng.menu.slot.CraftingTermSlot;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -29,14 +29,14 @@ public abstract class CraftingTermMenuMixin {
     private CraftingTermSlot outputSlot;
 
     @WrapMethod(method = "updateCurrentRecipeAndOutput", remap = false)
-    private void anotherStages$gateCraftingTerm(
-            ServerLevel level, boolean forceUpdate, Operation<Void> original) {
-        original.call(level, forceUpdate);
+    private void anotherStages$gateCraftingTerm(boolean forceUpdate, Operation<Void> original) {
+        original.call(forceUpdate);
         if (!AsConfig.mixinAe2() || currentRecipe == null) {
             return;
         }
         CraftingTermMenu self = (CraftingTermMenu) (Object) this;
         Player player = self.getPlayer();
+        Level level = player != null ? player.level() : null;
         if (Ae2CraftGate.isRecipeBlocked(
                 currentRecipe.id(), Ae2NetworkOwners.fromPlayer(player), level)) {
             currentRecipe = null;

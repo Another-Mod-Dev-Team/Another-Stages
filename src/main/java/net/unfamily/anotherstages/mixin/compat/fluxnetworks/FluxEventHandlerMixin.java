@@ -30,7 +30,7 @@ public abstract class FluxEventHandlerMixin {
             at = @At("HEAD"),
             cancellable = true,
             remap = false)
-    private void anotherStages$gateDustBonk(PlayerInteractEvent.LeftClickBlock event, CallbackInfo ci) {
+    private static void anotherStages$gateDustBonk(PlayerInteractEvent.LeftClickBlock event, CallbackInfo ci) {
         Player player = event.getEntity();
         BlockPos pos = event.getPos();
         if (FluxStageGate.isDustConversionBlocked(player, event.getLevel(), pos)) {

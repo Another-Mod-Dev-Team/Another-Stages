@@ -88,7 +88,8 @@ neoForge {
         server {
             server()
             programArgument '--nogui'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // Do not enable GameTest namespaces here: Create Central Kitchen registers
+            // GameTest classes for optional integrations that are not on this runtime.
         }
         gameTestServer {
             type = "gameTestServer"
@@ -241,9 +242,20 @@ dependencies {
     localRuntime "curse.maven:create-dragons-plus-1216624:${create_dragons_plus_file_id}"
     compileOnly "curse.maven:create-enchantment-industry-688768:${create_enchantment_industry_file_id}"
     localRuntime "curse.maven:create-enchantment-industry-688768:${create_enchantment_industry_file_id}"
-    // Central Kitchen soft-only: GameTest refs Hearth & Harvest → crash without full FD food stack
+    // Central Kitchen GameTest holders reference optional addon classes. The IDE
+    // client registers GameTests during Minecraft.<init>, so those addons must be
+    // on the runtime whenever CCK is loaded. Switch CCK off with
+    // -Pruntime_create_central_kitchen=off.
+    def cckRuntime = (findProperty('runtime_create_central_kitchen') ?: 'on').toString()
     compileOnly "curse.maven:create-central-kitchen-820977:${create_central_kitchen_file_id}"
-    localRuntime "curse.maven:create-central-kitchen-820977:${create_central_kitchen_file_id}"
+    if (cckRuntime != 'off') {
+        localRuntime "curse.maven:create-central-kitchen-820977:${create_central_kitchen_file_id}"
+        localRuntime "curse.maven:hearth-and-harvest-1212197:${hearthandharvest_file_id}"
+        localRuntime "curse.maven:cultural-delights-574622:${culturaldelights_file_id}"
+        localRuntime "curse.maven:extradelight-842106:${extradelight_file_id}"
+        localRuntime "curse.maven:rustic-delight-1106612:${rusticdelight_file_id}"
+        localRuntime "curse.maven:festive-delight-711672:${festivedelight_file_id}"
+    }
     compileOnly files('libs/esl-neoforge-1.21.1-1.0.3.jar')
     compileOnly "curse.maven:create-new-age-905861:${create_new_age_file_id}"
     localRuntime "curse.maven:create-new-age-905861:${create_new_age_file_id}"
@@ -277,9 +289,12 @@ dependencies {
     // Create Big Cannons
     compileOnly "curse.maven:create-big-cannons-646668:${create_big_cannons_file_id}"
     localRuntime "curse.maven:create-big-cannons-646668:${create_big_cannons_file_id}"
+    localRuntime "curse.maven:ritchies-projectile-library-1279407:${ritchies_projectile_lib_file_id}"
     // Tier 3 tech standalone compat
+    // Ad Astra and Stellaris both ship data/*/planets and cannot share a runtime.
+    // Switch with -Pruntime_space_mod=adastra|stellaris|none (default adastra).
+    def spaceMod = (findProperty('runtime_space_mod') ?: 'adastra').toString()
     compileOnly "curse.maven:ad-astra-635042:${ad_astra_file_id}"
-    localRuntime "curse.maven:ad-astra-635042:${ad_astra_file_id}"
     // Ad Astra compile hierarchy (Mixin AP): Resourceful Lib + Common Storage Lib
     compileOnly "curse.maven:resourceful-lib-570073:${resourceful_lib_file_id}"
     localRuntime "curse.maven:resourceful-lib-570073:${resourceful_lib_file_id}"
@@ -293,11 +308,15 @@ dependencies {
     // be a localRuntime alongside it. compileOnly so original-NauTec mixins compile.
     compileOnly "curse.maven:nautec-1107394:${nautec_file_id}"
     compileOnly "curse.maven:stellaris-1036270:${stellaris_file_id_121}"
-    localRuntime "curse.maven:stellaris-1036270:${stellaris_file_id_121}"
-    // Stellaris compile hierarchy (Mixin AP) + runtime
+    // Stellaris compile hierarchy (Mixin AP)
     compileOnly "curse.maven:potentials-1165185:${potentials_file_id_121}"
-    localRuntime "curse.maven:potentials-1165185:${potentials_file_id_121}"
-    localRuntime "curse.maven:sky-aesthetics-1096636:${sky_aesthetics_file_id_121}"
+    if (spaceMod == 'adastra') {
+        localRuntime "curse.maven:ad-astra-635042:${ad_astra_file_id}"
+    } else if (spaceMod == 'stellaris') {
+        localRuntime "curse.maven:stellaris-1036270:${stellaris_file_id_121}"
+        localRuntime "curse.maven:potentials-1165185:${potentials_file_id_121}"
+        localRuntime "curse.maven:sky-aesthetics-1096636:${sky_aesthetics_file_id_121}"
+    }
     compileOnly "curse.maven:pneumaticcraft-repressurized-281849:${pneumaticcraft_file_id_121}"
     localRuntime "curse.maven:pneumaticcraft-repressurized-281849:${pneumaticcraft_file_id_121}"
 
@@ -334,6 +353,7 @@ dependencies {
     localRuntime "curse.maven:simple-magnets-394140:${simple_magnets_file_id}"
     compileOnly "curse.maven:supermartijn642s-core-lib-454372:${supermartijn642_core_lib_file_id}"
     localRuntime "curse.maven:supermartijn642s-core-lib-454372:${supermartijn642_core_lib_file_id}"
+    localRuntime "curse.maven:supermartijn642s-config-lib-438332:${supermartijn642_config_lib_file_id}"
     compileOnly "curse.maven:artifacts-312353:${artifacts_cf_file_id}"
     localRuntime "curse.maven:artifacts-312353:${artifacts_cf_file_id}"
     compileOnly "curse.maven:draconic-evolution-223565:${draconic_evolution_cf_file_id}"
@@ -341,6 +361,7 @@ dependencies {
     // Brandon's Core — DE library tile base (needed for the Mixin AP to resolve TileFusionCraftingCore hierarchy)
     compileOnly "curse.maven:brandons-core-231382:7130990"
     localRuntime "curse.maven:brandons-core-231382:7130990"
+    localRuntime "curse.maven:codechicken-lib-1-8-242818:${codechicken_lib_file_id}"
     // Slice & Dice runtime needs FD + Kotlin; enable now that FD is a localRuntime
     localRuntime "curse.maven:slice-and-dice-659674:${sliceanddice_file_id}"
     localRuntime "curse.maven:kotlin-for-forge-351264:${kotlinforforge_file_id}"
@@ -393,14 +414,21 @@ dependencies {
     compileOnly "curse.maven:forestry-community-edition-1056828:${forestry_file_id}"
     localRuntime "curse.maven:forestry-community-edition-1056828:${forestry_file_id}"
     localRuntime "curse.maven:patchouli-306770:${patchouli_file_id}"
+    // Cyclops Core forces GameTest registration on the dedicated server even when
+    // GameTest namespaces are empty. Use -Pruntime_cyclops_core=off for a normal
+    // runServer. Default cyclops on keeps Integrated Dynamics tests. CCK GameTest
+    // addon runtimes are loaded with Create Central Kitchen.
+    def cyclopsRuntime = (findProperty('runtime_cyclops_core') ?: 'on').toString()
     compileOnly "curse.maven:cyclops-core-232758:${cyclopscore_file_id}"
-    localRuntime "curse.maven:cyclops-core-232758:${cyclopscore_file_id}"
     compileOnly "curse.maven:common-capabilities-247007:${commoncapabilities_file_id}"
-    localRuntime "curse.maven:common-capabilities-247007:${commoncapabilities_file_id}"
     compileOnly "curse.maven:integrated-dynamics-236307:${integrateddynamics_file_id}"
-    localRuntime "curse.maven:integrated-dynamics-236307:${integrateddynamics_file_id}"
     compileOnly "curse.maven:integrated-crafting-287357:${integratedcrafting_file_id}"
-    localRuntime "curse.maven:integrated-crafting-287357:${integratedcrafting_file_id}"
+    if (cyclopsRuntime != 'off') {
+        localRuntime "curse.maven:cyclops-core-232758:${cyclopscore_file_id}"
+        localRuntime "curse.maven:common-capabilities-247007:${commoncapabilities_file_id}"
+        localRuntime "curse.maven:integrated-dynamics-236307:${integrateddynamics_file_id}"
+        localRuntime "curse.maven:integrated-crafting-287357:${integratedcrafting_file_id}"
+    }
     localRuntime "curse.maven:guideme-1173950:${guideme_file_id}"
 
     // Occultism + Let's Do recipe-lock runtime

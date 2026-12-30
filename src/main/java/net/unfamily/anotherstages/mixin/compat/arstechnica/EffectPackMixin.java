@@ -1,8 +1,10 @@
 package net.unfamily.anotherstages.mixin.compat.arstechnica;
 
+import com.hollingsworth.arsnouveau.api.spell.SpellContext;
+import com.hollingsworth.arsnouveau.api.spell.SpellResolver;
+import com.hollingsworth.arsnouveau.api.spell.SpellStats;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.HitResult;
 import net.unfamily.anotherstages.compat.arstechnica.ArsTechnicaStageGate;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -15,12 +17,30 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "com.zeroregard.ars_technica.glyphs.EffectPack", remap = false)
 public abstract class EffectPackMixin {
     @Inject(method = "onResolveEntities", at = @At("HEAD"), remap = false)
-    private void anotherStages$push0(java.util.List<?> items, net.minecraft.core.BlockPos pos, net.minecraft.world.phys.Vec3 vec, Level level, LivingEntity shooter, CallbackInfo ci) {
+    private void anotherStages$push0(
+            java.util.List<?> items,
+            net.minecraft.core.BlockPos pos,
+            net.minecraft.world.phys.Vec3 vec,
+            Level level,
+            LivingEntity shooter,
+            SpellStats stats,
+            SpellContext context,
+            SpellResolver resolver,
+            CallbackInfo ci) {
         ArsTechnicaStageGate.push(shooter, level);
     }
 
     @Inject(method = "onResolveEntities", at = @At("RETURN"), remap = false)
-    private void anotherStages$pop0(java.util.List<?> items, net.minecraft.core.BlockPos pos, net.minecraft.world.phys.Vec3 vec, Level level, LivingEntity shooter, CallbackInfo ci) {
+    private void anotherStages$pop0(
+            java.util.List<?> items,
+            net.minecraft.core.BlockPos pos,
+            net.minecraft.world.phys.Vec3 vec,
+            Level level,
+            LivingEntity shooter,
+            SpellStats stats,
+            SpellContext context,
+            SpellResolver resolver,
+            CallbackInfo ci) {
         ArsTechnicaStageGate.pop();
     }
 }

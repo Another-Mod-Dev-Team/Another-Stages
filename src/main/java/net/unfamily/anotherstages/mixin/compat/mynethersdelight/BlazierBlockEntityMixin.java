@@ -2,8 +2,11 @@ package net.unfamily.anotherstages.mixin.compat.mynethersdelight;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.soytutta.mynethersdelight.common.block.BlazierBlock;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.unfamily.anotherstages.compat.farmersdelight.FarmersDelightStageGate;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,7 +27,9 @@ public abstract class BlazierBlockEntityMixin {
                     "getRecipeFor(Lnet/minecraft/world/item/crafting/SingleRecipeInput;Lcom/soytutta/mynethersdelight/common/block/BlazierBlock$HeatLevel;Lnet/minecraft/world/level/Level;)Ljava/util/Optional;",
             remap = false)
     private Optional<RecipeHolder<? extends AbstractCookingRecipe>> anotherStages$gateRecipeFor(
-            Object input, Object heatLevel, Object level,
+            SingleRecipeInput input,
+            BlazierBlock.HeatLevel heatLevel,
+            Level level,
             Operation<Optional<RecipeHolder<? extends AbstractCookingRecipe>>> original) {
         Optional<RecipeHolder<? extends AbstractCookingRecipe>> recipe = original.call(input, heatLevel, level);
         if (recipe.isPresent()
